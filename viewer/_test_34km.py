@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Test automatisé après reconstruction 34 km : carte-3d (8767) + rando (8766).
+"""Test automatisé après reconstruction 35 km : carte-3d (8767) + rando (8766).
 
 Vérifie : 0 erreur console/page, relief chargé, Lourmarin + lieux lointains
 devenus visibles en 3D, marqueurs/étiquettes présents, sentiers chargés.
@@ -37,8 +37,8 @@ with sync_playwright() as p:
     pg.wait_for_timeout(4000)  # laisser les étiquettes se projeter
 
     meta_js = pg.evaluate("async () => { const m = await (await fetch('/viewer/meta.json', {cache:'no-store'})).json(); return {nx: m.nx, ny: m.ny, rayon: m.rayon_px, Rdisc: T3D.Rdisc}; }")
-    verifier("meta chargée : 6900×6900, Rdisc 34000",
-             meta_js["nx"] == 6900 and meta_js["ny"] == 6900 and abs(meta_js["Rdisc"] - 34000) < 1,
+    verifier("meta chargée : 6900×6900, Rdisc 35000",
+             meta_js["nx"] == 6900 and meta_js["ny"] == 6900 and abs(meta_js["Rdisc"] - 35000) < 1,
              str(meta_js))
     verifier("0 erreur console/page (carte-3d)", len(errs) == 0, "; ".join(errs[:3]))
 
@@ -54,7 +54,7 @@ with sync_playwright() as p:
         lbls2 = pg.eval_on_selector_all(".lbl3d", "els => els.map(e => e.textContent.trim())")
         verifier(f"marché '{lieu}' ({jour}) apparaît en 3D", any(lieu in t for t in lbls2))
     badges = pg.eval_on_selector_all(".off-zone-badge", "els => els.length")
-    verifier("0 badge « hors zone 3D » (tout est dans le disque 34 km)", badges == 0, f"{badges} badge(s)")
+    verifier("0 badge « hors zone 3D » (tout est dans le disque 35 km)", badges == 0, f"{badges} badge(s)")
     pg.screenshot(path=str(CAPTURES / "test_carte3d_34km.png"))
 
     # ---------- Page 2 : rando (port 8766) ----------

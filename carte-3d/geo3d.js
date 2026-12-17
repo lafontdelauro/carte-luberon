@@ -16,6 +16,13 @@ function buildGeoByName() {
     Object.keys(GEO_VILLAGES).forEach(name => {
         geoByName[name] = { lat: GEO_VILLAGES[name].lat, lon: GEO_VILLAGES[name].lon, alt: GEO_VILLAGES[name].alt, isVillage: true };
     });
+    // Grandes villes (lot 17/12/2026) : marqueurs permanents rôle « ville ».
+    // Gardé comme GEO_RELIEFS : data-geo.js ancien (sans GEO_VILLES) ne casse pas.
+    if (window.GEO_VILLES) {
+        Object.keys(GEO_VILLES).forEach(name => {
+            geoByName[name] = { lat: GEO_VILLES[name].lat, lon: GEO_VILLES[name].lon, alt: GEO_VILLES[name].alt, isVillage: false };
+        });
+    }
     Object.keys(GEO_MARCHES).forEach(name => {
         geoByName[name] = { lat: GEO_MARCHES[name].lat, lon: GEO_MARCHES[name].lon, alt: GEO_MARCHES[name].alt, isVillage: false };
     });

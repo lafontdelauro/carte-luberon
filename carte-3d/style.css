@@ -122,6 +122,14 @@ body {
     letter-spacing: 0.3px;
     border-color: rgba(255, 255, 255, 0.8);
 }
+/* Sous-ligne d'altitude (hauteur max du relief) sous le nom */
+.lbl3d .lbl-alt {
+    font-size: 10px;
+    font-weight: 500;
+    opacity: 0.85;
+    text-align: center;
+    margin-top: 1px;
+}
 
 /* ========== ÉTIQUETTES CLIQUABLES (villages + marchés) → FICHE WIKIPEDIA ========== */
 /* Les .lbl3d ont pointer-events: none (laissent passer les clics 3D) ; seules les
@@ -212,15 +220,66 @@ body {
 .fiche-yaller:hover { background: #1765cc; color: #fff; }
 .fiche-galerie-bloc { margin-top: 10px; }
 .fiche-galerie-titre { color: #666; font-size: 12px; margin-bottom: 4px; }
-.fiche-galerie-bloc > a { display: inline-block; margin: 0 6px 6px 0; }
-.fiche-galerie-bloc img {
+/* Vignette = bouton (ouvre la lightbox) : reset du style natif bouton */
+.fiche-galerie-vignette {
+    display: inline-block;
+    margin: 0 6px 6px 0;
+    padding: 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    vertical-align: bottom;
+}
+.fiche-galerie-vignette img {
     display: block;
     width: 76px;
     height: 76px;
     object-fit: cover;
     border-radius: 6px;
 }
-.fiche-galerie-bloc > a:hover img { outline: 2px solid #1a73e8; }
+.fiche-galerie-vignette:hover img { outline: 2px solid #1a73e8; }
+
+/* ========== LIGHTBOX (image de galerie en plein écran) ========== */
+.lightbox3d {
+    position: fixed;
+    inset: 0;
+    z-index: 4000;
+    background: rgba(0, 0, 0, 0.88);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.lightbox3d-img {
+    max-width: 92vw;
+    max-height: 84vh;
+    object-fit: contain;
+    border-radius: 4px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
+}
+.lightbox3d-croix {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    z-index: 4001;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+.lightbox3d-croix:hover { background: rgba(255, 255, 255, 0.28); }
+.lightbox3d-legende {
+    margin-top: 10px;
+    color: #ddd;
+    font-size: 13px;
+    max-width: 80vw;
+    text-align: center;
+}
 
 /* ========== ÉCRAN DE CHARGEMENT DU RELIEF ========== */
 #chargement {

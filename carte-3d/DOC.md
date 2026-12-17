@@ -2,11 +2,16 @@
 
 Recréation du site `Desktop\carte qwen` (villages, marchés, itinéraires) mais
 avec la **carte plate du Luberon remplacée par le relief 3D** qui tourne déjà
-dans `viewer\` (Three.js + `height.bin`, LiDAR HD, disque 34 km depuis le
+dans `viewer\` (Three.js + `height.bin`, LiDAR HD, **disque 35 km** depuis le
 2026-12-17). **2026-12-17 (2) : la partie œnotourisme a été supprimée
 définitivement** à la demande de Jo (carte plate Leaflet, 59 adresses,
 fichiers effacés). Un HUD (boussole + altitude caméra) a été ajouté en haut à
 droite. L'ancien site `carte qwen` n'est pas touché.
+**Lot 3 (2026-12-17)** : projet sous git local (commit initial 98c2744) ;
++6 grandes villes 🏙️ (Avignon, Cavaillon, Carpentras, Apt, Saint-Rémy,
+Orange) ; +hauteur max sous chaque étiquette 🏔️ ; +lightbox de la galerie
+(remplace l'ouverture d'onglet) ; disque porté de 34 à **35 km** pour inclure
+Orange (33,7 km de l'hôtel).
 
 ## Comment lancer
 
@@ -21,25 +26,26 @@ droite. L'ancien site `carte qwen` n'est pas touché.
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Page unique : sidebar (langue, itinéraires, marchés, téléchargements) + conteneur `#map` (3D) avec le HUD `#hud` (boussole + altitude) superposé en haut à droite et la fiche Wikipedia `#fiche` (bas-droite). **L'ordre des scripts en fin de body est important** : data-reliefs.js AVANT geo3d.js (geo3d appelle `buildGeoByName()` au chargement) et carte3d.js EN DERNIER. |
-| `fiche3d.js` | **(2026-12-17)** Fiches villages/marchés façon Google Maps : clic sur une étiquette `.lbl3d.lbl-cliquable` → panneau `#fiche` en bas-droite de `#map`. Alimenté par l'API gratuite de Wikipedia FR/EN sans clé : REST `page/summary` (titre direct), repli recherche `{nom} Vaucluse` si 404 (ex. « Oppède le vieux » → « Oppède »), détection page d'homonymie → recherche (ex. « Saint-Didier » → « Saint-Didier (Vaucluse) »). Cache mémoire « langue\|nom », anti-course via `ficheSeq`, erreurs affichées proprement jamais mises en cache, rechargement au changement de langue (`refreshLangPanels` → `rafraichirFicheLangue()`). Délégation de clic posée UNE seule fois sur `#map`. **Le 2026-12-17 (3 nouvelles fonctionnalités)** : ① clic sur une étiquette village/marché déclenche EN PLUS le vol caméra vers le village (réutilise `volerVersEtape()` de panneaux3d.js, aucune logique dupliquée) ; ② bouton « 🚗 Y aller » = lien `google.com/maps/dir/?api=1&origin={hôtel}&destination={village}` sans clé (origine = alias `geoByName["Hôtel la font de lauro"]`, bouton masqué si coords inconnues) ; ③ galerie « Photos » : `generator=images` + `prop=imageinfo` + `iiurlwidth=330`, filtrage client-side JPEG ≥ 400×300 avec thumburl, vignettes 330 px cliquables → image pleine dans un onglet, galerie silencieuse en cas d'échec (n'affiche jamais d'erreur). |
-| `style.css` | Mise en page (sidebar, badges, étiquettes 3D `.lbl3d` dont `.lbl-relief` et `.lbl-cliquable`, HUD `#hud`/`#boussole`/`#hud-alt`, fiche `#fiche`/`.fiche-*` dont bouton « Y aller » `.fiche-yaller` et galerie `.fiche-galerie-bloc` — 2026-12-17). |
+| `fiche3d.js` | **(2026-12-17)** Fiches villages/marchés façon Google Maps : clic sur une étiquette `.lbl3d.lbl-cliquable` → panneau `#fiche` en bas-droite de `#map`. Alimenté par l'API gratuite de Wikipedia FR/EN sans clé : REST `page/summary` (titre direct), repli recherche `{nom} Vaucluse` si 404 (ex. « Oppède le vieux » → « Oppède »), détection page d'homonymie → recherche (ex. « Saint-Didier » → « Saint-Didier (Vaucluse) »). Cache mémoire « langue\|nom », anti-course via `ficheSeq`, erreurs affichées proprement jamais mises en cache, rechargement au changement de langue (`refreshLangPanels` → `rafraichirFicheLangue()`). Délégation de clic posée UNE seule fois sur `#map`. **Le 2026-12-17 (3 nouvelles fonctionnalités)** : ① clic sur une étiquette village/marché déclenche EN PLUS le vol caméra vers le village (réutilise `volerVersEtape()` de panneaux3d.js, aucune logique dupliquée) ; ② bouton « 🚗 Y aller » = lien `google.com/maps/dir/?api=1&origin={hôtel}&destination={village}` sans clé (origine = alias `geoByName["Hôtel la font de lauro"]`, bouton masqué si coords inconnues) ; ③ galerie « Photos » : `generator=images` + `prop=imageinfo` + `iiurlwidth=330`, filtrage client-side JPEG ≥ 400×300 avec thumburl, vignettes 330 px cliquables → **lightbox plein écran** (depuis le 2026-12-17, au lieu d'un nouvel onglet : croix ✕, clic sur le fond ou Échap ferment ; `ouvrirLightbox()`/`fermerLightbox()`), galerie silencieuse en cas d'échec (n'affiche jamais d'erreur). Les clics sur les étiquettes **villes 🏙️** passent par la même délégation → fiche Wikipedia. |
+| `style.css` | Mise en page (sidebar, badges, étiquettes 3D `.lbl3d` dont `.lbl-relief`, `.lbl-alt` (hauteur sous 🏔️, 2026-12-17), `.lbl-cliquable`, HUD `#hud`/`#boussole`/`#hud-alt`, fiche `#fiche`/`.fiche-*` dont bouton « Y aller » `.fiche-yaller`, galerie `.fiche-galerie-vignette` et **lightbox `.lightbox3d*`** (z-index 4000) — 2026-12-17). |
 | `carte3d.js` | Chef d'orchestre 3D : charge `meta.json` + `height.bin`, init T3D, scène/caméra/contrôles, boucle de rendu, `majHud()` (boussole + altitude caméra), masquage de `#chargement`. |
 | `geo3d.js` | Conversions GPS ↔ monde : WGS84 → Lambert-93 (proj4, ordre **[lon, lat]**, définition EPSG:2154 déposée ici, identique à `viewer\coordonnees.js`), Lambert-93 → monde T3D via `T3D.monde()`. API : `geoByName()`, `worldPos()`, `inZone()`, `outsideBadge()`. Gère l'alias « Hôtel » → « Hôtel la font de lauro ». |
-| `marqueurs3d.js` | Marqueurs 3D : cônes pour villages/marchés/hôtel/points, étiquettes HTML `.lbl3d` projetées dans `#map` (`updateLabels`), `retirerMarqueursParRole()` quand on change d'itinéraire de jour de marché. **Depuis le 2026-12-17 : `creerMarqueur()` donne aux étiquettes village/marché la classe `.lbl-cliquable` + `data-nom` + `title`** (les étiquettes relief/hôtel restent non cliquables). `creerEtiquetteRelief(nom, dyLbl)` (2026-12-17) : étiquette seule 🏔️ `.lbl-relief`, rôle « relief » **jamais masquée** (le sélecteur de marchés ne cible que le rôle village). `updateLabels()` applique un décalage vertical par marqueur (`grp.userData.dyLbl`, défaut 40 ; les reliefs reçoivent 120). **Note (2026-12-17)** : la logique « point hors disque → pas de marqueur 3D, juste un badge sidebar » existe toujours, mais depuis le passage au disque 34 km **aucun lieu n'est hors zone** → plus aucun badge ; tout est visible en 3D (seuls les marketVillages avec `coords: null` comme Sault/Bédoin attendent la sélection de leur jour de marché pour apparaître). |
+| `marqueurs3d.js` | Marqueurs 3D : cônes pour villages/marchés/hôtel/points, étiquettes HTML `.lbl3d` projetées dans `#map` (`updateLabels`), `retirerMarqueursParRole()` quand on change d'itinéraire de jour de marché. **Depuis le 2026-12-17 : `creerMarqueur()` donne aux étiquettes village/marché la classe `.lbl-cliquable` + `data-nom` + `title`** (les étiquettes relief/hôtel restent non cliquables). **Lot 3 : rôle « ville »** (préfixe étiquette 🏙️, violette 0x6a1b9a, `.lbl-cliquable` → fiche Wikipedia via la délégation existante ; jamais masquée par les filtres de panneaux3d.js qui ne ciblent que village/waypoint/marché) ; anti-doublon `aMarqueurPermanent(nom)` : pas de 🛖/⚑ superposé à un 🏙️ de même nom (Carpentras/Apt sont des marchés ET des villes → seul le permanent prime). `creerEtiquetteRelief(nom, dyLbl)` : étiquette seule 🏔️ `.lbl-relief`, rôle « relief » **jamais masquée** ; **lot 3 : sous-ligne `.lbl-alt` avec l'altitude max** (`formateAlt()` : séparateur espace en FR, virgule en EN ; rappelée au changement de langue via `refreshReliefAlts()` appelé par i18n `refreshLangPanels`). `updateLabels()` applique un décalage vertical par marqueur (`grp.userData.dyLbl`, défaut 40 ; les reliefs reçoivent 120). **Note (2026-12-17)** : la logique « point hors disque → pas de marqueur 3D, juste un badge sidebar » existe toujours, mais depuis le passage au disque 35 km **aucun lieu n'est hors zone** → plus aucun badge ; tout est visible en 3D (seuls les marketVillages avec `coords: null` comme Sault/Bédoin attendent la sélection de leur jour de marché pour apparaître). |
 | `itineraires3d.js` | Itinéraires « Luberon » / « Monts de Vaucluse » : segments droits entre waypoints, densifiés (~50 m) et drapés sur le relief (`T3D.hauteure()` + 15 m). Pas de snapping sur les vraies routes. Doublons Coustellet/Hôtel ignorés en 3D. |
 | `panneaux3d.js` | Sidebar : sélection d'itinéraire (liste des étapes + vol caméra), sélection du jour de marché (liste des marchés du jour ; les marketVillages sans coords — Sault, Bédoin — apparaissent en 3D seulement le jour de leur marché). **Depuis le 2026-12-17 : les étapes d'un itinéraire sont cliquables** (classe `.etape-clicable` + `data-nom` quand `geoByName` connaît leurs coordonnées) — clic = vol caméra de 1,2 s vers le village (`volerVersEtape()`). Délégation d'événement posée UNE seule fois sur `#route-info` : elle survit aux remplacements `innerHTML` de `updateRoute()`. |
 | `data.js` | Données touristiques : 2 itinéraires (waypoints nommés), marchés par jour. |
-| `data-geo.js` | Données générées par `geocode.py` : `GEO_VILLAGES` (12), `GEO_MARCHES` (10), `GEO_AUTRES` (Pont Julien, Hôtel) — WGS84 {lat, lon}. Ne pas éditer à la main. |
+| `data-geo.js` | Données générées par `geocode.py` : `GEO_VILLAGES` (12), `GEO_MARCHES` (10), `GEO_AUTRES` (Pont Julien, Hôtel), **`GEO_VILLES` (6 grandes villes : Avignon, Cavaillon, Carpentras, Apt, Saint-Rémy-de-Provence, Orange — lot 3)** — WGS84 {lat, lon}. Ne pas éditer à la main. |
 | `data-reliefs.js` | **Écrit à la main** (2026-12-17) : `GEO_RELIEFS` = 4 grands reliefs ancrés sur coordonnées vérifiées (Mont Ventoux 44.1740/5.2784 = sommet 1899 m ; **Le Luberon 43.80/5.21 = crête ouest, 669 m, commune Ménerbes — déplacé le 17/12 depuis 43.98/5.49 à la demande de Jo, côté Robion/Oppède/Lacoste/Bonnieux** ; Monts de Vaucluse 43.95/5.15 ; Les Alpilles 43.76/4.86 = Saint-Rémy). Tous DANS le disque 34 km. |
 | `geocode.py` | Outil de régénération de `data-geo.js` : Nominatim (1 req/s, politique OSM) + altitudes open-meteo. Usage : `py geocode.py` depuis ce dossier. Nécessite `requests`. |
-| `i18n.js` | FR/EN : dictionnaire + `applyLang()` (traduit tous les `data-i18n*`). Clés œnotourisme supprimées le 2026-12-17 ; clés de la fiche Wikipedia ajoutées le 2026-12-17 (`ficheChargement`, `ficheErreur`, `ficheIntrouvable`, `ficheArticle`, `ficheYAller`, `fichePhotos`, `ficheFermer`) ; `refreshLangPanels()` appelle `rafraichirFicheLangue()` si défini. |
+| `i18n.js` | FR/EN : dictionnaire + `applyLang()` (traduit tous les `data-i18n*`). Clés œnotourisme supprimées le 2026-12-17 ; clés de la fiche Wikipedia ajoutées le 2026-12-17 (`ficheChargement`, `ficheErreur`, `ficheIntrouvable`, `ficheArticle`, `ficheYAller`, `fichePhotos`, `ficheFermer`) ; **lot 3 : `lightboxFermer`** (« Fermer (Échap) » / « Close (Esc) ») ; `refreshLangPanels()` appelle `rafraichirFicheLangue()` et `refreshReliefAlts()` si définis. |
 | `carte_luberon.jpg`, `plan luberon.pdf`, `logo.png`, `images\` | Cartes/téléchargeables (bouton « Télécharger ») + visuels, repris du site original. |
 
 ## Dépendances externes (dossier `..\viewer\`)
 
 `three.min.js`, `OrbitControls.js`, `terrain3d.js` (module T3D), `navigation.js`
 (ZQSD/WASD), `proj4.min.js`, `meta.json`, `height.bin` (**depuis le 2026-12-17 :
-6900×6900 @ 10 m, disque 34 km, 95,2 Mo** — sous la limite GitHub Pages de
+6900×6900 @ 10 m, disque 35 km** (rayon_px 3500 depuis le lot 3 pour inclure
+Orange à 33,7 km), 95,2 Mo** — sous la limite GitHub Pages de
 100 Mo/fichier mais juste, à surveiller à la publication ; l'original
 12400×12400 @ 2,5 m est dans `..\viewer\height_2.5m.backup.bin`). Rien n'est
 dupliqué : le sous-projet consomme le viewer existant.
@@ -151,3 +157,34 @@ le poste de blocage changeait à chaque run. Prouvé par hit-test (l'étape est
 bien au point de clic), clic JS direct (caméra bouge) et clic Playwright à
 60 s (OK, clic reçu). Correction côté test uniquement : timeout 90 s sur les
 deux clics, comme dans les autres tests de la carte.
+
+## Lot 3 (2026-12-17/18) : git + villes + hauteurs 🏔️ + lightbox + 35 km
+
+Bumps de cache : `style.css?v=8`, `i18n.js?v=6`, `marqueurs3d.js?v=5`,
+`fiche3d.js?v=3`, `data-geo.js?v=2`, `geo3d.js?v=3`, `carte3d.js?v=5`.
+
+- **git** : dépôt local initialisé (commit 98c2744, 65 fichiers) ; `.gitignore`
+  exclut height.bin, backups, mnt_hd/, routes.js, __pycache__. Pas de remote
+  pour l'instant ( question ouverte : pousser sur GitHub ou rester en local ).
+- **Villes 🏙️** : 6 grandes villes dans la zone (Avignon 23,9 / Cavaillon
+  10,5 / Carpentras 15,8 / Apt 24,2 / St-Rémy 26,1 / Orange 33,7 km de
+  l'hôtel) — géocodées par `geocode.py` → `GEO_VILLES` dans data-geo.js ;
+  rôle « ville » permanent, jamais masqué par les filtres de jours de marché.
+- **Orange → disque 34→35 km** : `viewer\meta.json` rayon_px 3500 +
+  `reconstruire_56km.py` RAYON_PX 3500 ; `_test_34km.py` à jour (assert
+  Rdisc 35000, 12/12). La bande 34,5–35 km est un prolongement plat
+  (clamp terrain3d.js elev) : acceptable, personne n'y habite.
+- **Hauteurs 🏔️** : sous chaque étiquette de relief, la hauteur max
+  (Ventoux 1 899 m, Luberon 669 m, Monts de Vaucluse 653 m, Alpilles 377 m) ;
+  séparateur d'milliers FR espace / EN virgule.
+- **Lightbox** : clic vignette galerie → overlay plein écran (plus de
+  target=_blank ni de nouvel onglet) ; fermeture ✕ / clic fond / Échap.
+
+Tests headless (tous OK, 0 erreur JS) : test_lightbox 12/12, test_villes
+21/21, test_reliefs 7/7, test_fiche_plus 26/26, _test_34km 12/12.
+
+NB décalage connu : l'origine monde = centre de la grille = coordonnées
+Lambert-93 de l'hôtel codées en dur (reconstruire_56km.py), alors que
+data-geo.js utilise les coordonnées Nominatim (43.919063/5.101885) :
+~516 m d'écart constant entre les deux « hôtels ». Pré-existant (affecte
+tous les marqueurs igualmente), non corrigé dans ce lot.

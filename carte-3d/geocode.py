@@ -5,7 +5,7 @@
 # Source des altitudes   : API open-meteo (MNT SRTM 90 m), gratuite, sans clé.
 #
 # Usage : py geocode.py   (depuis le dossier carte-3d)
-# Résultat : data-geo.js — variables GEO_VILLAGES, GEO_MARCHES, GEO_AUTRES
+# Résultat : data-geo.js — variables GEO_VILLAGES, GEO_VILLES, GEO_MARCHES, GEO_AUTRES
 #             { nom: { lat, lon } } en WGS84. Le navigateur convertira en
 #             Lambert-93 avec proj4 (comme coordonnees.js du viewer).
 
@@ -30,6 +30,19 @@ VILLAGES = [
     ("L'Isle-sur-la-Sorgue", "L'Isle-sur-la-Sorgue, Vaucluse, France"),
     ("Fontaine-de-Vaucluse", "Fontaine-de-Vaucluse, Vaucluse, France"),
     ("Abbaye de Sénanque",   "Abbaye de Sénanque, Gordes, France"),
+]
+
+# Grandes villes de la zone (lot du 17/12/2026) : marqueurs permanents « ville »
+# sur la carte 3D (rôle violet, étiquette 🏙️). Carpentras et Apt sont AUSSI dans
+# MARCHES (ils ont un marché) : le doublon de marqueur est évité côté JS
+# (marqueurs3d.js : aMarqueurPermanent).
+VILLES = [
+    ("Avignon",               "Avignon, Vaucluse, France"),
+    ("Cavaillon",             "Cavaillon, Vaucluse, France"),
+    ("Carpentras",            "Carpentras, Vaucluse, France"),
+    ("Apt",                   "Apt, Vaucluse, France"),
+    ("Saint-Rémy-de-Provence", "Saint-Rémy-de-Provence, Bouches-du-Rhône, France"),
+    ("Orange",                "Orange, Vaucluse, France"),
 ]
 
 MARCHES = [
@@ -113,6 +126,8 @@ def js_table(nom_var, donnees):
 def main():
     print("Géocodage des villages…")
     villages = geocode_tous(VILLAGES, "villages")
+    print("Géocodage des grandes villes…")
+    villes = geocode_tous(VILLES, "villes")
     print("Géocodage des villes de marché…")
     marches = geocode_tous(MARCHES, "marches")
     print("Géocodage des autres points…")
@@ -126,12 +141,13 @@ def main():
         "// Ne pas éditer à la main : relancer geocode.py pour régénérer.\n"
         "// ============================================================\n\n"
         + js_table("GEO_VILLAGES", villages) + "\n\n"
+        + js_table("GEO_VILLES", villes) + "\n\n"
         + js_table("GEO_MARCHES", marches) + "\n\n"
         + js_table("GEO_AUTRES", autres) + "\n"
     )
     with open("data-geo.js", "w", encoding="utf-8") as f:
         f.write(corps)
-    n_manquant = sum(1 for d in (villages, marches, autres)
+    n_manquant = sum(1 for d in (villages, villes, marches, autres)
                      for v in d.values() if v is None)
     print(f"\ndata-geo.js écrit. Lieux manquants : {n_manquant}")
     if n_manquant:

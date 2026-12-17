@@ -37,7 +37,7 @@ META = ICI / "meta.json"
 
 HOTEL_E, HOTEL_N = 868990.5, 6315105.7   # hôtel La Font de Lauro (Lambert-93)
 PAS_SORTIE = 10.0                          # m/px souhaité
-RAYON_PX = 3400.0                            # disque 34 km (inclut Lourmarin 25 km + sommet du Ventoux 32 km)
+RAYON_PX = 3500.0                            # disque 35 km (inclut Lourmarin 25 km + sommet du Ventoux 32 km + Orange 34,3 km)
 LOURMARIN = (43.775582, 5.351556)             # lat, lon WGS84
 
 # ---- 1) Sauvegardes de l'existant (une seule fois, jamais écrasées) ----

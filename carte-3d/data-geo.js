@@ -19,6 +19,15 @@ var GEO_VILLAGES = {
     "Abbaye de Sénanque": { lat: 43.9313, lon: 5.189013, alt: 373.0 },
 };
 
+var GEO_VILLES = {
+    "Avignon": { lat: 43.949249, lon: 4.805901, alt: 30.0 },
+    "Cavaillon": { lat: 43.835681, lon: 5.038352, alt: 78.0 },
+    "Carpentras": { lat: 44.055404, lon: 5.048768, alt: 112.0 },
+    "Apt": { lat: 43.875794, lon: 5.397065, alt: 235.0 },
+    "Saint-Rémy-de-Provence": { lat: 43.788578, lon: 4.83175, alt: 61.0 },
+    "Orange": { lat: 44.137131, lon: 4.807878, alt: 51.0 },
+};
+
 var GEO_MARCHES = {
     "Carpentras": { lat: 44.055404, lon: 5.048768, alt: 112.0 },
     "Velleron": { lat: 43.956276, lon: 5.029219, alt: 71.0 },

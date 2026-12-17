@@ -85,11 +85,20 @@ async function demarrer() {
         // Navigation clavier (Nav)
         window.Nav.init(cam, ctrl);
 
-        // Créer les marqueurs (villages, hôtel)
+        // Créer les marqueurs (villages, villes, hôtel)
         creerHotel();
         DATA.villages.forEach(function(v) {
             creerMarqueur(v.name, 0x1565c0, "#1565c0", "village"); // bleu, déjà poussé dans marqueurs3D
         });
+        // Grandes villes (lot 17/12/2026) : marqueurs permanents violets 🏙️.
+        // Le rôle « ville » n'est JAMAIS masqué par les filtres itinéraires/marchés
+        // (panneaux3d.js ne cible que village/waypoint/marche) : les villes restent
+        // visibles en permanence. Coordonnées dans GEO_VILLES (data-geo.js, généré).
+        if (window.GEO_VILLES) {
+            Object.keys(GEO_VILLES).forEach(function(nom) {
+                creerMarqueur(nom, 0x6a1b9a, "#6a1b9a", "ville"); // violet, déjà poussé dans marqueurs3D
+            });
+        }
         // Étiquettes des 4 grands reliefs (data-reliefs.js) : label seul, toujours visible
         // (rôle « relief » jamais masqué par panneaux3d.js). Décalage y = 120 unités monde
         // (~40 m d'altitude) pour que le label flotte au-dessus du sommet.

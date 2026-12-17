@@ -18,8 +18,9 @@
 //   4. résultat mis en cache (clé « langue|nom ») : rouvrir une fiche déjà
 //      vue ne re-sollicite pas l'API ;
 //   5. galerie : generator=images + imageinfo, filtrée côté client (JPEG,
-//      >= 400x300 px) → 4 vignettes 330 px, clic = image pleine dans un
-//      onglet ; cachée silencieusement si aucune photo.
+//      >= 400x300 px) → 4 vignettes ; clic = lightbox plein écran (fermée
+//      par la croix, un clic sur le fond ou Échap) ; cachée silencieusement
+//      si aucune photo.
 // ============================================================
 
 var ficheCache = {};     // clé « langue|nom » → promesse de données Wikipedia
@@ -168,6 +169,7 @@ function wikiGaleriePhotos(titre) {
 
 // Remplit le bloc galerie de la fiche ouverte. Silencieux en cas d'échec :
 // la fiche reste utilisable sans photos. Anti-course via ficheSeq.
+// Clic sur une vignette → lightbox plein écran (ouvrirLightbox).
 function chargerGalerie(titre) {
     var monSeq = ficheSeq;
     wikiGaleriePhotos(titre).then(function(photos) {
@@ -178,13 +180,60 @@ function chargerGalerie(titre) {
         bloc.innerHTML =
             '<div class="fiche-galerie-titre">' + echapperHtml(t("fichePhotos")) + "</div>" +
             photos.map(function(ph) {
-                return '<a href="' + echapperHtml(ph.pleine) + '" target="_blank" rel="noopener" title="' +
-                       echapperHtml(String(ph.titre).replace(/^Fichier:/, "")) + '">' +
+                var legende = echapperHtml(String(ph.titre).replace(/^Fichier:\s*/, ""));
+                return '<button type="button" class="fiche-galerie-vignette" title="' + legende +
+                       '" data-pleine="' + echapperHtml(ph.pleine) + '" data-legende="' + legende + '">' +
                        '<img src="' + echapperHtml(ph.thumb) + '" alt="" ' +
-                       'referrerpolicy="no-referrer" loading="lazy"></a>';
+                       'referrerpolicy="no-referrer" loading="lazy"></button>';
             }).join("");
         bloc.style.display = "";
     }).catch(function() { /* galerie indisponible : la fiche vit sans elle */ });
+}
+
+// ---- Lightbox : image de galerie en plein écran (au lieu d'un nouvel onglet) ----
+// Fermée par : la croix ✕, un clic sur le fond, ou la touche Échap.
+function ouvrirLightbox(src, legende) {
+    fermerLightbox(); // une seule à la fois
+    var ov = document.createElement("div");
+    ov.id = "lightbox3d";
+    ov.className = "lightbox3d";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-label", legende || t("lightboxFermer"));
+    var croix = document.createElement("button");
+    croix.type = "button";
+    croix.className = "lightbox3d-croix";
+    croix.textContent = "✕";
+    croix.title = t("lightboxFermer");
+    croix.setAttribute("aria-label", t("lightboxFermer"));
+    croix.addEventListener("click", fermerLightbox);
+    var img = document.createElement("img");
+    img.className = "lightbox3d-img";
+    img.src = src;
+    img.alt = legende || "";
+    img.referrerPolicy = "no-referrer";
+    ov.appendChild(croix);
+    ov.appendChild(img);
+    if (legende) {
+        var leg = document.createElement("div");
+        leg.className = "lightbox3d-legende";
+        leg.textContent = legende;
+        ov.appendChild(leg);
+    }
+    // Clic sur le fond (pas sur l'image ni la croix) → fermeture
+    ov.addEventListener("click", function(ev) { if (ev.target === ov) fermerLightbox(); });
+    document.body.appendChild(ov);
+    document.addEventListener("keydown", ecarteEchapLightbox);
+}
+
+function fermerLightbox() {
+    var ov = document.getElementById("lightbox3d");
+    if (ov) ov.remove();
+    document.removeEventListener("keydown", ecarteEchapLightbox);
+}
+
+function ecarteEchapLightbox(ev) {
+    if (ev.key === "Escape") fermerLightbox();
 }
 
 // Rendu d'une fiche réussie : photo (vignette 330 px), titre, sous-titre,
@@ -231,7 +280,13 @@ function rafraichirFicheLangue() {
 // recréées/masquées par marqueurs3d.js et panneaux3d.js ; l'écouteur survit).
 // Clic sur une étiquette village/marché : ouvre la fiche + vole la caméra vers
 // le village (volerVersEtape de panneaux3d.js ; no-op si coordonnées inconnues).
+// Clic sur une vignette de galerie : lightbox plein écran (ouvrirLightbox).
 document.getElementById("map").addEventListener("click", function(ev) {
+    var vignette = ev.target.closest ? ev.target.closest(".fiche-galerie-vignette") : null;
+    if (vignette) {
+        ouvrirLightbox(vignette.getAttribute("data-pleine"), vignette.getAttribute("data-legende"));
+        return;
+    }
     var lbl = ev.target.closest ? ev.target.closest(".lbl3d.lbl-cliquable") : null;
     if (!lbl) return;
     var nom = lbl.getAttribute("data-nom");

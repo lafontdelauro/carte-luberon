@@ -1,6 +1,7 @@
-// Marqueurs 3D : villages (bleus), marchés (orange), waypoints (sombre), hôtel (rouge).
+// Marqueurs 3D : villages (bleus), villes (violets), marchés (orange),
+// waypoints (sombre), hôtel (rouge).
 // Style cône+sphère+étiquette HTML projetée, comme dans coordonnees.js du viewer.
-// Chaque marqueur porte un champ userData.role : 'village' | 'marche' | 'waypoint' | 'hotel'.
+// Chaque marqueur porte un champ userData.role : 'village' | 'ville' | 'marche' | 'waypoint' | 'hotel'.
 // Les étiquettes HTML sont ajoutées au conteneur #map (autour du canvas 3D),
 // pour que leur position écran soit relative au canvas, même si la sidebar décale celui-ci.
 
@@ -11,13 +12,27 @@ function zoneLabels() {
     return document.getElementById("map");
 }
 
+// Un marqueur permanent « ville » (🏙️ violet) existe-t-il déjà pour ce nom ?
+// Carpentras et Apt sont à la fois de grandes villes (permanent) et des villes
+// de marché (🛖) ou des étapes d'itinéraire (⚑) : on n'affiche qu'UN seul
+// marqueur par nom — le permanent « ville » prime sur les temporaires.
+function aMarqueurPermanent(nom) {
+    for (var i = 0; i < marqueurs3D.length; i++) {
+        if (marqueurs3D[i].userData.nom === nom && marqueurs3D[i].userData.role === "ville") return true;
+    }
+    return false;
+}
+
 // Crée un marqueur 3D + étiquette HTML.
 // couleur3D : couleur Three.js (nombre) ; couleurCss : couleur de l'étiquette (texte CSS) ;
-// role : 'village' | 'marche' | 'waypoint'. Le marqueur est déjà ajouté à marqueurs3D ici :
-// l'appelant ne doit PAS le repousser.
+// role : 'village' | 'ville' | 'marche' | 'waypoint'. Le marqueur est déjà ajouté à
+// marqueurs3D ici : l'appelant ne doit PAS le repousser.
 function creerMarqueur(nom, couleur3D, couleurCss, role) {
     var T3D = window.T3D;
     if (!T3D) return null;
+
+    // Anti-doublon : pas de 🛖/⚑ superposé à un 🏙️ permanent de même nom.
+    if ((role === "marche" || role === "waypoint") && aMarqueurPermanent(nom)) return null;
 
     var pos = worldPos(nom, 0);
     if (!pos) return null;
@@ -52,9 +67,10 @@ function creerMarqueur(nom, couleur3D, couleurCss, role) {
     var texte = nom;
     if (role === "marche") texte = "🛖 " + texte;
     if (role === "waypoint") texte = "⚑ " + texte;
+    if (role === "ville") texte = "🏙️ " + texte;
     lbl.textContent = texte;
-    // Villages et marchés : cliquables → fiche Wikipedia (géré par fiche3d.js)
-    if (role === "village" || role === "marche") {
+    // Villages, marchés et villes : cliquables → fiche Wikipedia (géré par fiche3d.js)
+    if (role === "village" || role === "marche" || role === "ville") {
         lbl.classList.add("lbl-cliquable");
         lbl.setAttribute("data-nom", nom);
         lbl.title = nom;
@@ -68,11 +84,24 @@ function creerMarqueur(nom, couleur3D, couleurCss, role) {
     return grp;
 }
 
+// Formate une altitude avec séparateur de milliers (FR : espace, EN : virgule).
+function formateAlt(alt) {
+    if (alt === undefined || alt === null || isNaN(alt)) return "";
+    var n = Math.round(alt);
+    var sep = (LANG === "en") ? "," : " ";
+    var s = String(Math.abs(n)), groupes = [];
+    while (s.length > 3) { groupes.unshift(s.slice(-3)); s = s.slice(0, -3); }
+    groupes.unshift(s);
+    return (n < 0 ? "-" : "") + groupes.join(sep) + " m";
+}
+
 // Étiquette « grand relief » (Mont Ventoux, Luberon, …) : label HTML SEUL, pas de cône 3D.
 // Le groupe THREE ne sert que de support de position (rien de visible dans la scène) ;
 // c'est updateLabels() qui projette le label à l'écran. dyLbl = décalage vertical (unités monde)
 // avant projection (updateLabels lit grp.userData.dyLbl, défaut 40). Rôle « relief » : jamais
 // masqué par la logique marchés/itinéraires (panneaux3d.js ne cible que le rôle « village »).
+// Sous-ligne : hauteur max du relief (champ alt de data-reliefs.js), re-formatée au changement
+// de langue par refreshReliefAlts() (appelé depuis i18n.js refreshLangPanels).
 function creerEtiquetteRelief(nom, dyLbl) {
     var T3D = window.T3D;
     if (!T3D) return null;
@@ -85,14 +114,31 @@ function creerEtiquetteRelief(nom, dyLbl) {
 
     var lbl = document.createElement("div");
     lbl.className = "lbl3d lbl-relief";
-    lbl.textContent = "🏔️ " + nom;
+    lbl.appendChild(document.createTextNode("🏔️ " + nom));
+    var alt = (window.GEO_RELIEFS && GEO_RELIEFS[nom]) ? GEO_RELIEFS[nom].alt : undefined;
+    var altEl = null;
+    if (alt !== undefined && alt !== null) {
+        altEl = document.createElement("div");
+        altEl.className = "lbl-alt";
+        altEl.textContent = formateAlt(alt);
+        lbl.appendChild(altEl);
+    }
     zoneLabels().appendChild(lbl);
 
-    grp.userData = { lbl: lbl, nom: nom, role: "relief", in3D: inZone(pos.x, pos.z), dyLbl: dyLbl };
+    grp.userData = { lbl: lbl, nom: nom, role: "relief", in3D: inZone(pos.x, pos.z), dyLbl: dyLbl, altEl: altEl };
     marqueurs3D.push(grp);
     T3D.mesh.parent.add(grp);
 
     return grp;
+}
+
+// Re-formate les hauteurs des étiquettes relief quand la langue change (séparateur FR/EN)
+function refreshReliefAlts() {
+    marqueurs3D.forEach(function(grp) {
+        if (grp.userData.role !== "relief" || !grp.userData.altEl) return;
+        var alt = (window.GEO_RELIEFS && GEO_RELIEFS[grp.userData.nom]) ? GEO_RELIEFS[grp.userData.nom].alt : undefined;
+        if (alt !== undefined && alt !== null) grp.userData.altEl.textContent = formateAlt(alt);
+    });
 }
 
 // Marqueur hôtel (épinglon rouge + anneau pulsant + faisceau)

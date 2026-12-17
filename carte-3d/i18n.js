@@ -40,7 +40,8 @@ var I18N = {
         ficheArticle:    '📖 Voir l\'article complet',
         ficheYAller:     '🚗 Y aller (itinéraire depuis l\'hôtel)',
         fichePhotos:     'Photos',
-        ficheFermer:     'Fermer la fiche'
+        ficheFermer:     'Fermer la fiche',
+        lightboxFermer:  'Fermer (Échap)'
     },
     en: {
         docTitle:        '3D Luberon Map',
@@ -71,7 +72,8 @@ var I18N = {
         ficheArticle:    '📖 Read the full article',
         ficheYAller:     '🚗 Directions from the hotel',
         fichePhotos:     'Photos',
-        ficheFermer:     'Close card'
+        ficheFermer:     'Close card',
+        lightboxFermer:  'Close (Esc)'
     }
 };
 
@@ -141,4 +143,7 @@ function refreshLangPanels() {
 
     // Fiche village ouverte : la recharger dans la nouvelle langue
     if (typeof rafraichirFicheLangue === 'function') rafraichirFicheLangue();
+
+    // Hauteurs des étiquettes relief : séparateur de milliers FR/EN
+    if (typeof refreshReliefAlts === 'function') refreshReliefAlts();
 }

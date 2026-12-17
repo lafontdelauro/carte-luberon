@@ -12,7 +12,7 @@
   3499.075,
   3489.4549999999813
  ],
- "rayon_px": 3400.0,
+ "rayon_px": 3500.0,
  "source": "MNT LiDAR HD 0,5 m — IGN / Géoplateforme (data.geopf.fr)",
- "note": "Zone élargie ~68×69 km (Lourmarin + sommet du Ventoux) : pas 10.0 m (downsamplé ×20 depuis 0,5 m). Original 31×31 km : height_31km.backup.bin"
+ "note": "Zone élargie ~68×69 km (Lourmarin + sommet du Ventoux + Orange) : pas 10.0 m (downsamplé ×20 depuis 0,5 m), disque d'affichage 35 km. Original 31×31 km : height_31km.backup.bin"
 }
