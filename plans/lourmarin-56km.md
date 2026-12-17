@@ -1,0 +1,21 @@
+# Option B — inclure Lourmarin ET le sommet du Ventoux en 3D (disque 34 km)
+
+**TERMINÉ** (2026-12-17)
+
+Décision (2026-12-17, Jo) : le disque passe de 28 km à **34 km** de rayon pour inclure
+le VRAI sommet du Mont Ventoux (44.173955/5.278298 = E 882 151 / N 6 344 289, à 32,0 km
+de l'hôtel). Résolution conservée à 10 m/px (limite GitHub Pages 100 Mo/fichier → mesurer
+la taille réelle de height.bin ; si > 100 Mo, en parler à Jo avant toute réduction).
+
+## Étapes
+
+- [x] 1. Inventaire : 814 dalles présentes dans `Rando\carte\mnt` ; WFS IGN → 3258 dalles dans la boîte 56×56 km centrée hôtel (E 840804..896804, N 6287587..6343587) ; **2492 manquantes ≈ 35 Go**. Disque C: 1256 Go libres → OK
+- [x] 2. Télécharger les 2492 dalles manquantes dans `Rando-app\mnt_hd\` — FAIT le 2026-12-17 : reprise du script `viewer\telecharger_dalles_56km.py`, les 9 dalles manquantes (0888_6341, 0889_6290/6291/6298/6303/6305/6306/6308/6315) téléchargées et vérifiées (en-tête GeoTIFF OK). Total 2492/2492 dans `viewer\mnt_hd\` (~36 Go). Note : le script compte les dalles « déjà là » comme échecs → `dalles_echecs.json` obsolète, supprimé.
+- [x] 3. Reconstruire `viewer\height.bin` à 28 km — FAIT le 2026-12-17 : 3262 dalles assemblées en 143 s, grille 6000×5700 @ 10 m, height.bin 68,4 Mo, altitude hôtel 74,6 m, Lourmarin dans la grille ET dans le disque ✓, fidélité vs backup 2,5 m dans l'ancien disque 15 km (moyenne 0,0066 m).
+- [x] 3bis. Détection des trous du disque 34 km — FAIT le 2026-12-17 : WFS par bandelettes + retries → 5022 entrées uniques, 3759 dalles intersectent le disque, 3262 déjà présentes, **645 manquantes (~9,1 Go)** dans `viewer\dalles_manquantes_34km.json`. Sanity checks OK (dalle Ventoux 0882_6345 bien manquante → sera téléchargée ; dalle Lourmarin 0889_6301 déjà là). Téléchargement complet lancé en arrière-plan (test 5 dalles : 0 échec).
+- [x] 4. Télécharger les 645 dalles manquantes — FAIT le 2026-12-17 : 645/645 en 21,2 min (~9,1 Go), 0 échec réel. Compte final vérifié : 3137 dalles dans mnt_hd (46,7 Go), LHD_FXX_0882_6345 présent ✓. `dalles_echecs.json` (5 faux positifs) supprimé.
+- [x] 4bis. Reconstruction 34 km — FAIT le 2026-12-17 : grille 6900×6900 @ 10 m, height.bin **95,2 Mo** (< 100 Mo GitHub Pages ✓), emax disque **1908,6 m** ≈ sommet Ventoux ✓, hôtel 74,6 m ✓, Lourmarin dans la grille ET dans le disque ✓. Fidélité vs backup 31 km : médiane 0,010 m ; les écarts > 100 m (356 305 px) sont concentrés sur 87 dalles absentes de l'ancien projet → l'ancien grid les avait lissées, le nouveau a les vraies valeurs IGN (échantillon 208 pts : 200/200 le brut IGN est plus proche du NOUVEAU, 0 de l'ANCIEN). Amélioration, pas régression.
+- [x] 5. Frontend — FAIT le 2026-12-17 : `navigation.js` RAYON_CLAMP 25000 → 34000 ✓, `?v=` bumpés (rando.html navigation v2, carte-3d index.html navigation v2) ✓. Vérifié : plus aucun rayon codé en dur dans les JS ; tous les points carte-3d sont désormais dans le disque (0 badge « hors zone », tous les labels 3D visibles) ✓
+- [x] 6. Test Playwright — FAIT le 2026-12-17 : `_test_34km.py` sur carte-3d (8767) + rando (8766), **12/12 vérifications OK**, 0 erreur console sur les 2 pages. Lourmarin, sommet du Ventoux (emax 1908,6 m), Sault/Apt/Bédoin/Carpentras (via sélection du jour de marché) visibles en 3D ✓. Captures validées (`%TEMP%\opencode\test_carte3d_34km.png`, `test_rando_34km.png`)
+- [x] 7. Documentation — FAIT le 2026-12-17 : `Rando-app\DOC.md` et `Rando-app\carte-3d\DOC.md` mis à jour (disque 34 km, 6900×6900 @ 10 m, 95,2 Mo, mnt_hd 3137 dalles 46,7 Go, scripts de reconstruction, note GitHub Pages 95,2 Mo < 100 Mo mais juste) ; ce plan TERMINÉ
+- [x] 8. Sentiers au disque 34 km — FAIT le 2026-12-17 (décision Jo) : `telecharger_sentiers.py` RAYON_M 15000 → 34000, relancé → **1009 sentiers** (657 Monts de Vaucluse / 352 Luberon, 2,7 Mo ; 959 pédestres + 50 VTT) vs 268 avant ; routes.js régénéré : 74 537 voies (38 Mo, couche toujours masquée). `sentiers.js?v=3` bumpé dans rando.html ; `_test_34km.py` relancé : **12/12 OK**, 0 erreur console. 12 scripts de diagnostic supprimés (`_diag*`, `_verif*`, `_trous*`, `_sonde34`, `_carte_trous`), `_test_34km.py` conservé

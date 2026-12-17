@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carte 3D du Luberon</title>
+    <link rel="stylesheet" href="style.css?v=6" />
+</head>
+<body>
+
+    <div id="sidebar">
+        <div id="sidebar-header">
+            <span>🏔️ Luberon 3D</span>
+            <button id="sidebar-toggle" onclick="toggleSidebar()" title="Réduire" data-i18n-title="closeTitle">✕</button>
+        </div>
+        <div id="sidebar-body">
+
+            <!-- ===== SÉLECTEURS DE LANGUE ET DE CARTE (en tête de sidebar) ===== -->
+            <div class="route-option">
+                <label for="langSelect" data-i18n="langLabel">🌐 Langue :</label>
+                <select id="langSelect" onchange="applyLang(this.value)" aria-label="Choose language">
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="en">🇬🇧 English</option>
+                </select>
+            </div>
+
+            <!-- ===== ITINÉRAIRES + MARCHÉS ===== -->
+            <div id="sidebar-luberon">
+                <div class="route-option">
+                    <label for="routeSelect" data-i18n="routeLabel">Visite de villages - Itinéraires :</label>
+                    <select id="routeSelect" onchange="updateRoute()" aria-label="Select route">
+                        <option value="none" data-i18n="routeNone">Sélectionner un itinéraire</option>
+                        <option value="route1">Luberon</option>
+                        <option value="route2">Monts de Vaucluse</option>
+                    </select>
+                </div>
+                <div class="route-option">
+                    <label for="marketSelect" data-i18n="marketLabel">Les marchés du jour :</label>
+                    <select id="marketSelect" onchange="updateMarket()" aria-label="Select market day">
+                        <option value="none" data-i18n="marketNone">Sélectionner un jour</option>
+                        <option value="monday" data-i18n="day_monday">Lundi</option>
+                        <option value="tuesday" data-i18n="day_tuesday">Mardi</option>
+                        <option value="wednesday" data-i18n="day_wednesday">Mercredi</option>
+                        <option value="thursday" data-i18n="day_thursday">Jeudi</option>
+                        <option value="friday" data-i18n="day_friday">Vendredi</option>
+                        <option value="saturday" data-i18n="day_saturday">Samedi</option>
+                        <option value="sunday" data-i18n="day_sunday">Dimanche</option>
+                    </select>
+                </div>
+                <div id="market-info"></div>
+                <div id="route-info"></div>
+            </div>
+
+            <!-- ===== TÉLÉCHARGEMENT (en dernier, sous tout le reste) ===== -->
+            <div class="route-option">
+                <label data-i18n="dlLabel">📥 Télécharger les cartes :</label>
+                <a href="plan luberon.pdf" download class="download-btn" data-i18n="dlPlan">🗺️ Plan du Luberon (télécharger)</a>
+            </div>
+
+        </div>
+    </div>
+
+    <button id="sidebar-open-btn" onclick="toggleSidebar()" title="Ouvrir le menu" data-i18n-title="openTitle">☰</button>
+
+    <!-- Carte 3D : le canvas Three.js est ajouté dans ce div par carte3d.js.
+         Le HUD (boussole + altitude caméra) est superposé en haut à droite. -->
+    <div id="map">
+        <div id="hud">
+            <div id="boussole" data-i18n-title="compassTip">
+                <div id="boussole-cadran">
+                    <span class="b-n">N</span>
+                    <span class="b-e">E</span>
+                    <span class="b-s">S</span>
+                    <span class="b-o" id="boussole-ouest">O</span>
+                </div>
+            </div>
+            <div id="hud-alt" data-i18n-title="altTip">— m</div>
+        </div>
+    </div>
+
+    <!-- Écran de chargement du relief (~300 Mo), masqué une fois terminé -->
+    <div id="chargement">
+        <div id="chargement-boite">
+            <p id="etat">Chargement du relief 3D…</p>
+            <div id="barre"><div></div></div>
+        </div>
+    </div>
+
+    <!-- ===== SCRIPTS (fin de body : le DOM existe déjà pour tous) ===== -->
+    <script src="../viewer/proj4.min.js"></script>
+    <script src="data-geo.js"></script>
+    <script src="data-reliefs.js?v=2"></script>
+    <script src="i18n.js?v=4"></script>
+    <script src="geo3d.js?v=2"></script>
+    <script src="data.js"></script>
+    <script src="marqueurs3d.js?v=3"></script>
+    <script src="fiche3d.js?v=2"></script>
+    <script src="itineraires3d.js"></script>
+    <script src="panneaux3d.js?v=2"></script>
+    <script src="../viewer/three.min.js"></script>
+    <script src="../viewer/OrbitControls.js"></script>
+    <script src="../viewer/terrain3d.js"></script>
+    <script src="../viewer/navigation.js?v=2"></script>
+    <script src="carte3d.js?v=4"></script>
+</body>
+</html>

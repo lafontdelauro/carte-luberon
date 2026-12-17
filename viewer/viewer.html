@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Relief 3D — La Font de Lauro</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1020;
+               font-family: "Segoe UI", system-ui, sans-serif; color: #eee; }
+  #vue { position: absolute; inset: 0; }
+  /* ---- Panneau de gauche ---- */
+  #panneau { position: absolute; top: 0; left: 0; bottom: 0; width: 320px; z-index: 5;
+              background: rgba(12, 16, 32, .88); backdrop-filter: blur(4px);
+              padding: 14px 16px; box-sizing: border-box; overflow-y: auto;
+              border-right: 1px solid #2a3352; }
+  #panneau h1 { font-size: 17px; margin: 0 0 2px; }
+  #panneau h2 { font-size: 13px; margin: 16px 0 6px; color: #9fb4ff;
+                 text-transform: uppercase; letter-spacing: .5px; }
+  #stats { font-size: 12px; color: #aab; line-height: 1.5; margin-bottom: 8px; }
+  label { display: block; font-size: 13px; margin: 8px 0; }
+  input[type=range] { width: 100%; }
+  .poi { padding: 7px 9px; margin: 5px 0; background: #1a2138; border-radius: 8px;
+         cursor: pointer; border: 1px solid transparent; font-size: 13px; }
+  .poi:hover { border-color: #4a5a9a; }
+  .poi.actif { border-color: #ffb840; }
+  .poi .nom { font-weight: 600; }
+  .poi .det { color: #99a; font-size: 11.5px; margin-top: 2px; }
+  #vues { display: flex; flex-wrap: wrap; gap: 5px; }
+  .vb { flex: 1 1 45%; padding: 6px 8px; font-size: 12px; border-radius: 7px; cursor: pointer;
+        background: #233054; color: #cdd6ff; border: 1px solid #3a466e; }
+  .vb:hover { border-color: #ffb840; background: #2c3c6a; }
+  .badge { display: inline-block; font-size: 10.5px; padding: 1px 6px; border-radius: 8px;
+           background: #234; margin-left: 4px; vertical-align: 1px; }
+  .badge.ok { background: #1d4a2a; color: #7ddf9a; }
+  /* ---- Étiquettes sur la carte ---- */
+  .lbl { position: absolute; transform: translate(-50%, -130%); z-index: 4;
+         font-size: 12px; padding: 2px 7px; border-radius: 6px; white-space: nowrap;
+         background: rgba(10, 14, 28, .82); border: 1px solid #3a466e; cursor: pointer; }
+  .lbl.hotel { background: rgba(120, 25, 25, .9); border-color: #ff8080; font-weight: 700; }
+  .lbl:hover { border-color: #ffb840; }
+  /* ---- Info point cliqué ---- */
+  #infobulle { position: absolute; z-index: 6; display: none; max-width: 300px;
+                background: rgba(14, 18, 36, .95); border: 1px solid #4a5a9a;
+                border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45; }
+  #infobulle b { color: #ffd27f; }
+  /* ---- Chargement ---- */
+  #chargement { position: absolute; inset: 0; z-index: 20; display: flex;
+                 flex-direction: column; align-items: center; justify-content: center;
+                 background: #0b1020; gap: 14px; }
+  #barre { width: 320px; height: 10px; border-radius: 5px; background: #1c2440; overflow: hidden; }
+  #barre div { height: 100%; width: 0%; background: #5f7dff; transition: width .2s; }
+  #etat { font-size: 14px; color: #9fb4ff; }
+</style>
+</head>
+<body>
+<div id="vue"></div>
+
+<div id="panneau">
+  <h1>Relief 3D</h1>
+  <div id="stats">Chargement…</div>
+
+  <h2>Vues</h2>
+  <div id="vues">
+    <button class="vb" data-v="ensemble">Vue d'ensemble</button>
+    <button class="vb" data-v="hotel">L'hôtel de près</button>
+    <button class="vb" data-v="luberon">Le Luberon (vers Gordes)</button>
+    <button class="vb" data-v="fontaine">Fontaine de Vaucluse</button>
+  </div>
+
+  <h2>Filtres</h2>
+  <label>Profondeur min des détections : <span id="fprof-v">0</span> m
+    <input type="range" id="fprof" min="0" max="20" step="0.5" value="0"></label>
+  <label>Exagération verticale : ×<span id="fexag-v">3</span>
+    <input type="range" id="fexag" min="1" max="8" step="0.5" value="3"></label>
+  <label><input type="checkbox" id="fdet"> Points détectés depuis le MNT
+    (<span id="ndet-v">0</span> affichés)</label>
+  <label><input type="checkbox" id="flbl" checked> Étiquettes des lieux</label>
+
+  <h2>Lieux connus (<span id="nconnus">0</span>)</h2>
+  <div id="poilist"></div>
+  <div id="aide" style="font-size:11.5px;color:#889;margin-top:14px;line-height:1.5">
+    Clic gauche + glisser : tourner · molette : zoom · clic droit : déplacer.<br>
+    Clic sur un point ou une étiquette : informations.<br>
+    Source : MNT LiDAR HD 0,5 m — IGN / Géoplateforme.
+  </div>
+</div>
+
+<div id="infobulle"></div>
+
+<div id="chargement">
+  <div style="font-size:20px;font-weight:600">Relief 3D — La Font de Lauro</div>
+  <div id="barre"><div></div></div>
+  <div id="etat">Préparation…</div>
+</div>
+
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script src="points.js?v=2"></script>
+<script src="viewer.js?v=21"></script>
+</body>
+</html>

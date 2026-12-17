@@ -1,0 +1,465 @@
+/* ============================================================
+   style.css — Carte 3D du Luberon
+   Adapté de « carte qwen\style.css » :
+     - #map devient le conteneur du canvas 3D (fond = ciel de la scène)
+     - ajout #chargement (écran de chargement du relief) et .lbl3d (étiquettes 3D)
+     - tout le reste (sidebar, œno, badges, responsive) est conservé
+   ============================================================ */
+
+/* ========== LAYOUT GÉNÉRAL ========== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+/* ========== ZONES DE CARTE ========== */
+/* #map entoure le canvas Three.js : les étiquettes .lbl3d s'y positionnent
+   en absolu, donc ce conteneur doit remplir exactement la zone visible. */
+#map {
+    flex: 1;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+    background: #9db8d8; /* même couleur que le ciel de la scène 3D */
+}
+#map canvas { display: block; }
+
+/* ========== HUD : BOUSSSOLE + ALTITUDE CAMÉRA (haut droite de la carte 3D) ========== */
+#hud {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+    user-select: none;
+}
+#boussole {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(15, 20, 32, 0.72);
+    border: 2px solid rgba(255, 255, 255, 0.55);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    position: relative;
+}
+#boussole-cadran {
+    position: absolute;
+    inset: 0;
+}
+#boussole-cadran span {
+    position: absolute;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+}
+#boussole-cadran .b-n {
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #ff5252; /* le nord en rouge, comme une vraie boussole */
+}
+#boussole-cadran .b-s {
+    bottom: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+#boussole-cadran .b-e {
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+#boussole-cadran .b-o {
+    left: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+#hud-alt {
+    background: rgba(15, 20, 32, 0.72);
+    color: #fff;
+    padding: 3px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ========== ÉTIQUETTES 3D (projetées au-dessus du canvas) ========== */
+.lbl3d {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    pointer-events: none;
+    white-space: nowrap;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    z-index: 500;
+}
+.lbl3d.lbl-hotel {
+    background: #b71c1c;
+    font-size: 12px;
+}
+/* Étiquettes des grands reliefs (Mont Ventoux, Luberon, …) : plus grandes, ton sombre. */
+.lbl3d.lbl-relief {
+    background: rgba(38, 50, 56, 0.88);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+/* ========== ÉTIQUETTES CLIQUABLES (villages + marchés) → FICHE WIKIPEDIA ========== */
+/* Les .lbl3d ont pointer-events: none (laissent passer les clics 3D) ; seules les
+   étiquettes village/marché (.lbl-cliquable, classe posée par marqueurs3d.js)
+   reçoivent les clics, pour ouvrir la fiche (fiche3d.js). */
+.lbl3d.lbl-cliquable {
+    pointer-events: auto;
+    cursor: pointer;
+    transition: filter 0.15s ease;
+}
+.lbl3d.lbl-cliquable:hover {
+    filter: brightness(1.25);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55), 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+/* Carte de fiche façon Google Maps : en bas à droite de la zone carte
+   (la sidebar est à gauche, le HUD boussole/altitude en haut à droite). */
+.fiche-carte {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    max-height: 62vh;
+    overflow-y: auto;
+    background: rgba(255, 255, 255, 0.97);
+    border-radius: 12px;
+    box-shadow: 0 4px 22px rgba(0, 0, 0, 0.4);
+    padding: 16px 18px 14px;
+    font-size: 13px;
+    color: #222;
+    z-index: 1200;
+}
+#fiche-fermer {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    border: none;
+    background: transparent;
+    font-size: 16px;
+    color: #666;
+    cursor: pointer;
+    padding: 4px 6px;
+}
+#fiche-fermer:hover { color: #000; }
+.fiche-photo {
+    display: block;
+    width: 100%;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+.fiche-carte h3 {
+    margin: 2px 0 2px;
+    font-size: 17px;
+    color: #111;
+}
+.fiche-soustitre {
+    color: #666;
+    font-style: italic;
+    margin-bottom: 6px;
+}
+.fiche-carte p {
+    margin: 6px 0;
+    line-height: 1.45;
+}
+.fiche-etat { color: #666; }
+.fiche-erreur { color: #b71c1c; }
+.fiche-lien {
+    display: inline-block;
+    margin-top: 6px;
+    color: #1a5fb4;
+    text-decoration: none;
+}
+.fiche-lien:hover { text-decoration: underline; }
+
+/* Bouton « Y aller » (itinéraire Google Maps depuis l'hôtel) et galerie
+   de photos de l'article Wikipedia (vignettes 330 px, clic = pleine). */
+.fiche-yaller {
+    display: inline-block;
+    margin: 8px 0 2px;
+    padding: 6px 14px;
+    background: #1a73e8;
+    color: #fff;
+    border-radius: 18px;
+    text-decoration: none;
+    font-weight: 600;
+}
+.fiche-yaller:hover { background: #1765cc; color: #fff; }
+.fiche-galerie-bloc { margin-top: 10px; }
+.fiche-galerie-titre { color: #666; font-size: 12px; margin-bottom: 4px; }
+.fiche-galerie-bloc > a { display: inline-block; margin: 0 6px 6px 0; }
+.fiche-galerie-bloc img {
+    display: block;
+    width: 76px;
+    height: 76px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+.fiche-galerie-bloc > a:hover img { outline: 2px solid #1a73e8; }
+
+/* ========== ÉCRAN DE CHARGEMENT DU RELIEF ========== */
+#chargement {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    background: rgba(11, 16, 32, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#chargement-boite {
+    background: #fff;
+    padding: 26px 34px;
+    border-radius: 10px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    text-align: center;
+    min-width: 320px;
+}
+#etat { font-size: 14px; color: #333; margin-bottom: 12px; }
+#barre {
+    width: 100%;
+    height: 10px;
+    background: #e3e7f0;
+    border-radius: 5px;
+    overflow: hidden;
+}
+#barre div {
+    width: 0%;
+    height: 100%;
+    background: #1a237e;
+    border-radius: 5px;
+    transition: width 0.15s ease;
+}
+
+/* ========== PANNEAU LATÉRAL ========== */
+#sidebar {
+    width: 280px;
+    min-width: 280px;
+    height: 100vh;
+    background: #fff;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.18);
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+    overflow: hidden;
+    transition: width 0.3s ease, min-width 0.3s ease, transform 0.3s ease;
+}
+#sidebar.sidebar-closed {
+    width: 0;
+    min-width: 0;
+}
+#sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 14px;
+    background: #1a237e;
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+#sidebar-toggle {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+#sidebar-toggle:hover { background: rgba(255,255,255,0.35); }
+#sidebar-body {
+    padding: 14px;
+    overflow-y: auto;
+    flex: 1;
+    white-space: normal;
+}
+
+/* ========== BOUTON RÉOUVERTURE ========== */
+#sidebar-open-btn {
+    display: none;
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 1100;
+    background: #1a237e;
+    color: white;
+    border: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    align-items: center;
+    justify-content: center;
+}
+#sidebar-open-btn:hover { background: #283593; }
+
+/* ========== CONTRÔLES ========== */
+.route-option { margin: 0 0 16px 0; }
+.route-option label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    white-space: normal;
+}
+#routeSelect, #marketSelect {
+    font-size: 14px;
+    padding: 8px 10px;
+    width: 100%;
+    border: 1.5px solid #ddd;
+    border-radius: 6px;
+    background: #f9f9f9;
+    cursor: pointer;
+}
+#routeSelect:focus, #marketSelect:focus {
+    outline: none;
+    border-color: #1a237e;
+}
+
+/* ========== PANNEAUX INFO ========== */
+#market-info, #route-info {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 13px;
+    color: #333;
+    line-height: 1.6;
+    margin-top: 10px;
+    display: none;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    border-left: 3px solid #1a237e;
+    white-space: normal;
+}
+#market-info { border-left-color: #e65100; }
+#market-info p, #route-info p { margin: 5px 0; }
+#market-info a, #route-info a { color: #0066cc; text-decoration: none; }
+#market-info a:hover, #route-info a:hover { text-decoration: underline; }
+
+/* ========== LISTE ÉTAPES ITINÉRAIRE ========== */
+.route-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid #eee;
+}
+.route-step:last-child { border-bottom: none; }
+.step-num {
+    background: #1a237e;
+    color: white;
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+}
+.step-info { flex: 1; }
+.step-name { font-weight: 600; font-size: 13px; color: #222; display: block; }
+.step-desc { font-size: 11px; color: #777; margin-top: 2px; line-height: 1.4; white-space: normal; }
+/* Étape cliquable : clic = vol caméra vers le village (logique dans panneaux3d.js) */
+.route-step.etape-clicable { cursor: pointer; }
+.route-step.etape-clicable:hover { background: rgba(26, 35, 126, 0.08); }
+.route-step.etape-clicable:hover .step-name { color: #1a237e; }
+
+/* ========== LISTE MARCHÉS SIDEBAR ========== */
+.market-item {
+    padding: 7px 0;
+    border-bottom: 1px solid #eee;
+}
+.market-item:last-child { border-bottom: none; }
+.market-name { font-weight: 600; font-size: 13px; color: #222; display: block; }
+.market-time { font-size: 11px; color: #777; margin: 2px 0 3px; }
+.market-item a { font-size: 11px; color: #0066cc; text-decoration: none; }
+.market-item a:hover { text-decoration: underline; }
+.off-map-badge {
+    display: inline-block;
+    background: #fff3e0;
+    color: #e65100;
+    font-size: 10px;
+    font-weight: normal;
+    padding: 1px 5px;
+    border-radius: 3px;
+    margin-left: 4px;
+    vertical-align: middle;
+}
+
+/* ========== BOUTONS TÉLÉCHARGEMENT ========== */
+.download-btn {
+    display: block !important;
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: #2d6a4f !important;
+    color: white !important;
+    border-radius: 6px;
+    text-decoration: none !important;
+    font-size: 13px;
+    text-align: center;
+    font-weight: 500;
+    white-space: normal !important;
+    width: 100%;
+    box-sizing: border-box;
+}
+.download-btn:hover {
+    background: #1b4332 !important;
+    color: white !important;
+}
+
+/* ========== RESPONSIVE MOBILE ========== */
+@media (max-width: 768px) {
+    #sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 300px;
+        min-width: 300px;
+        transform: translateX(0);
+        box-shadow: 4px 0 16px rgba(0,0,0,0.35);
+    }
+    #sidebar.sidebar-closed {
+        width: 300px;
+        min-width: 300px;
+        transform: translateX(-100%);
+        box-shadow: none;
+    }
+}
+

@@ -1,0 +1,228 @@
+"use strict";
+// carte3d.js — Chef d'orchestre : scène 3D, chargement du relief, interface.
+// Dépend de : terrain3d.js (T3D), navigation.js (Nav), geo3d.js, marqueurs3d.js,
+// itineraires3d.js, panneaux3d.js, i18n.js, data.js.
+
+let T3D, scene, cam, rend, ctrl;
+let vol = null; // vol caméra en cours
+
+const $ = (id) => document.getElementById(id);
+
+function setP(p, t) {
+    document.querySelector("#barre div").style.width = p + "%";
+    if (t) $("etat").textContent = t;
+}
+
+// ---- Chargement du height.bin avec barre de progression (fichier ~300 Mo) ----
+async function chargeHaut() {
+    const r = await fetch("../viewer/height.bin", { cache: "no-store" });
+    const total = +(r.headers.get("Content-Length") || 0);
+    const reader = r.body.getReader();
+    const morceaux = [];
+    let got = 0;
+    for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        morceaux.push(value);
+        got += value.length;
+        if (total > 0) setP(Math.round(got / total * 100), "");
+    }
+    const buf = new Uint8Array(got);
+    let off = 0;
+    for (const m of morceaux) { buf.set(m, off); off += m.length; }
+    return new Uint16Array(buf.buffer);
+}
+
+// ---- Chargement du meta.json ----
+async function chargeMeta() {
+    const r = await fetch("../viewer/meta.json", { cache: "no-store" });
+    return r.json();
+}
+
+// ---- Initialisation de la scène 3D ----
+async function demarrer() {
+    try {
+        setP(0, "Chargement du modèle 3D...");
+
+        // Scène, caméra, renderer — AVANT T3D.init (le maillage est ajouté à cette scène)
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x9db8d8);
+        scene.fog = new THREE.Fog(0x9db8d8, 9000, 45000);
+
+        const cont = $("map"); // conteneur qui entoure le canvas 3D
+        cam = new THREE.PerspectiveCamera(55, cont.clientWidth / cont.clientHeight, 0.5, 90000);
+        cam.position.set(0, 11000, 21000);
+
+        rend = new THREE.WebGLRenderer({ antialias: true });
+        rend.setSize(cont.clientWidth, cont.clientHeight);
+        rend.setPixelRatio(window.devicePixelRatio);
+        cont.appendChild(rend.domElement);
+
+        // Lumières
+        const hemi = new THREE.HemisphereLight(0xd8e8ff, 0x3f3a28, 0.9);
+        scene.add(hemi);
+
+        const dir = new THREE.DirectionalLight(0xfff2dd, 1.05);
+        dir.position.set(-10000, 14000, -8000);
+        scene.add(dir);
+
+        // Contrôles orbitaux
+        ctrl = new THREE.OrbitControls(cam, rend.domElement);
+        ctrl.enableDamping = true;
+        ctrl.dampingFactor = 0.08;
+        ctrl.maxPolarAngle = Math.PI * 0.495;
+        ctrl.minDistance = 20;
+        ctrl.maxDistance = 70000;
+        ctrl.target.set(0, 0, 0);
+
+        // Charger les données de relief puis construire le maillage (T3D.init(m, h, sc))
+        const [haut, meta] = await Promise.all([chargeHaut(), chargeMeta()]);
+        setP(100, "");
+        $("chargement").style.display = "none"; // relief chargé : on masque l'écran
+        T3D = window.T3D;
+        T3D.init(meta, haut, scene);
+
+        // Navigation clavier (Nav)
+        window.Nav.init(cam, ctrl);
+
+        // Créer les marqueurs (villages, hôtel)
+        creerHotel();
+        DATA.villages.forEach(function(v) {
+            creerMarqueur(v.name, 0x1565c0, "#1565c0", "village"); // bleu, déjà poussé dans marqueurs3D
+        });
+        // Étiquettes des 4 grands reliefs (data-reliefs.js) : label seul, toujours visible
+        // (rôle « relief » jamais masqué par panneaux3d.js). Décalage y = 120 unités monde
+        // (~40 m d'altitude) pour que le label flotte au-dessus du sommet.
+        if (window.GEO_RELIEFS) {
+            Object.keys(GEO_RELIEFS).forEach(function(nom) {
+                creerEtiquetteRelief(nom, 120);
+            });
+        }
+        // Marchés : pas de marqueurs permanents par défaut (ils apparaissent avec updateMarket)
+
+        // Préparer l'interface
+        preparerUI();
+
+        // Mise à jour initiale des panneaux (jour du marché) — après l'init T3D
+        updateMarket();
+
+        // Boucle de rendu
+        boucle();
+
+    } catch (e) {
+        console.error("Erreur au démarrage :", e);
+        $("etat").textContent = "Erreur : " + e.message;
+    }
+}
+
+// ---- Préparer l'interface ----
+function preparerUI() {
+    // Gérer le redimensionnement : le canvas suit la taille du conteneur #map
+    window.addEventListener("resize", function() {
+        if (!rend || !cam) return;
+        const cont = $("map");
+        const w = cont.clientWidth, h = cont.clientHeight;
+        if (w === 0 || h === 0) return;
+        cam.aspect = w / h;
+        cam.updateProjectionMatrix();
+        rend.setSize(w, h);
+    });
+}
+
+// ---- Boucle de rendu ----
+function boucle() {
+    requestAnimationFrame(boucle);
+    
+    if (!scene || !cam || !rend) return;
+    
+    // Vol caméra en cours
+    if (vol) {
+        vol.t += vol.dt;
+        if (vol.t >= 1) {
+            cam.position.copy(vol.fin);
+            ctrl.target.copy(vol.cibleFin);
+            vol = null;
+        } else {
+            const k = vol.t;
+            cam.position.lerpVectors(vol.debut, vol.fin, k);
+            ctrl.target.lerpVectors(vol.cibleDebut, vol.cibleFin, k);
+        }
+    }
+    
+    // Navigation clavier
+    window.Nav.maj();
+    
+    // Animation hôtel (anneau pulsant)
+    animateHotel();
+    
+    // Mise à jour des étiquettes HTML
+    updateLabels(cam, rend);
+    
+    // Contrôles orbitaux
+    ctrl.update();
+
+    // HUD : boussole + altitude de la caméra
+    majHud();
+
+    // Rendu
+    rend.render(scene, cam);
+}
+
+// ---- HUD haut-droite : boussole (orientation de la vue) + altitude caméra ----
+// Convention monde T3D : x = est, z = -nord. Azimut depuis le nord = atan2(dx, -dz)
+// avec (dx,dz) = direction caméra→cible. La rotation CSS du cadran est -azimut
+// (rotation CSS positive = sens horaire ; quand on regarde l'est, le nord est à gauche).
+// Altitude caméra réelle = h0 + y/exag (y = hauteur monde de la caméra ; le facteur
+// de fondu du masque disque est ignoré volontairement pour rester fini près du bord).
+let _hudAz = null, _hudAlt = null;
+function majHud() {
+    if (!T3D) return;
+    const dx = ctrl.target.x - cam.position.x;
+    const dz = ctrl.target.z - cam.position.z;
+    const az = Math.round(Math.atan2(dx, -dz) * 180 / Math.PI); // 0 = nord, + = est
+    if (az !== _hudAz) {
+        _hudAz = az;
+        document.getElementById("boussole-cadran").style.transform = "rotate(" + (-az) + "deg)";
+    }
+    const alt = Math.round(T3D.h0 + cam.position.y / T3D.exag);
+    if (alt !== _hudAlt) {
+        _hudAlt = alt;
+        document.getElementById("hud-alt").textContent = alt.toLocaleString("fr-FR") + " m";
+    }
+}
+
+// ---- Voler vers une position ----
+function voler(posCible, cibleCible, duree = 1.0) {
+    vol = {
+        debut: cam.position.clone(),
+        fin: posCible.clone(),
+        cibleDebut: ctrl.target.clone(),
+        cibleFin: cibleCible.clone(),
+        t: 0,
+        dt: 1 / (duree * 60)
+    };
+}
+
+// ---- toggleSidebar ----
+function toggleSidebar() {
+    var sidebar = document.getElementById('sidebar');
+    var openBtn = document.getElementById('sidebar-open-btn');
+    if (sidebar.classList.contains('sidebar-closed')) {
+        sidebar.classList.remove('sidebar-closed');
+        openBtn.style.display = 'none';
+    } else {
+        sidebar.classList.add('sidebar-closed');
+        openBtn.style.display = 'flex';
+    }
+}
+
+// ---- Démarrage ----
+if (window.innerWidth < 768) {
+    // Mobile : sidebar fermée au départ
+    document.addEventListener("DOMContentLoaded", function() {
+        toggleSidebar();
+        demarrer();
+    });
+} else {
+    document.addEventListener("DOMContentLoaded", demarrer);
+}

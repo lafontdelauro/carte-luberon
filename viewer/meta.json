@@ -1,0 +1,18 @@
+{
+ "nx": 6900,
+ "ny": 6900,
+ "pas_m": 10.0,
+ "xmin": 833999.75,
+ "xmax": 902999.75,
+ "ymin": 6281000.25,
+ "ymax": 6350000.25,
+ "emin": -0.27743738889694214,
+ "emax": 1908.647216796875,
+ "hotel_px": [
+  3499.075,
+  3489.4549999999813
+ ],
+ "rayon_px": 3400.0,
+ "source": "MNT LiDAR HD 0,5 m — IGN / Géoplateforme (data.geopf.fr)",
+ "note": "Zone élargie ~68×69 km (Lourmarin + sommet du Ventoux) : pas 10.0 m (downsamplé ×20 depuis 0,5 m). Original 31×31 km : height_31km.backup.bin"
+}

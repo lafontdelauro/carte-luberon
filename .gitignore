@@ -1,0 +1,12 @@
+# ===== Gros fichiers binaires / générés : exclus de git (régénérables par scripts) =====
+# Relief 3D : height.bin (~91 Mo) + sauvegardes (~311 Mo) — régénéré par viewer/reconstruire_*.py
+viewer/height.bin
+viewer/height_*.backup.bin
+# Dalles MNT HD IGN (~15 Mo chacune, ~150 Mo total) — régénéré par viewer/telecharger_dalles_56km.py
+viewer/mnt_hd/
+# Sentiers géocodés (~36 Mo) — régénéré par telecharger_sentiers.py
+viewer/routes.js
+
+# ===== Python =====
+__pycache__/
+*.pyc
