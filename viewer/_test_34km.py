@@ -24,12 +24,12 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=["--enable-unsafe-swiftshader"])
 
     # ---------- Page 1 : carte-3d (port 8767) ----------
-    print("=== carte-3d (http://localhost:8767/carte-3d/) ===")
+    print("=== carte-3d (http://localhost:8767/) ===")
     pg = b.new_page(viewport={"width": 1600, "height": 900})
     errs = []
     pg.on("console", lambda m: errs.append(m.text) if m.type == "error" else None)
     pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.goto("http://localhost:8767/carte-3d/", wait_until="load", timeout=120000)
+    pg.goto("http://localhost:8767/", wait_until="load", timeout=120000)
     pg.wait_for_function(
         "() => document.getElementById('chargement').style.display === 'none'",
         timeout=300000,

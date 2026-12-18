@@ -1,0 +1,2 @@
+# Fichier vide : empêche Jekyll (GitHub Pages) de filtrer les fichiers/sous-dossiers
+# commençant par _ ou points (ex. viewer/_test_34km.py) et de Ignorer les dossiers.

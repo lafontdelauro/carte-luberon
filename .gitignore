@@ -1,6 +1,6 @@
 # ===== Gros fichiers binaires / générés : exclus de git (régénérables par scripts) =====
-# Relief 3D : height.bin (~91 Mo) + sauvegardes (~311 Mo) — régénéré par viewer/reconstruire_*.py
-viewer/height.bin
+# Relief 3D : viewer/height.bin (~91 Mo) EST POUSSÉ sur GitHub Pages depuis le 2026-12-18
+# (limite 100 Mo/fichier ; régénéré par viewer/reconstruire_56km.py). Sauvegardes exclues :
 viewer/height_*.backup.bin
 # Dalles MNT HD IGN (~15 Mo chacune, ~150 Mo total) — régénéré par viewer/telecharger_dalles_56km.py
 viewer/mnt_hd/

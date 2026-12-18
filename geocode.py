@@ -4,7 +4,7 @@
 # Source des coordonnées : Nominatim (OpenStreetMap), 1 requête/seconde (politique OSM).
 # Source des altitudes   : API open-meteo (MNT SRTM 90 m), gratuite, sans clé.
 #
-# Usage : py geocode.py   (depuis le dossier carte-3d)
+# Usage : py geocode.py   (depuis la racine du projet Rando-app)
 # Résultat : data-geo.js — variables GEO_VILLAGES, GEO_VILLES, GEO_MARCHES, GEO_AUTRES
 #             { nom: { lat, lon } } en WGS84. Le navigateur convertira en
 #             Lambert-93 avec proj4 (comme coordonnees.js du viewer).

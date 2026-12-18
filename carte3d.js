@@ -15,7 +15,7 @@ function setP(p, t) {
 
 // ---- Chargement du height.bin avec barre de progression (fichier ~300 Mo) ----
 async function chargeHaut() {
-    const r = await fetch("../viewer/height.bin", { cache: "no-store" });
+    const r = await fetch("viewer/height.bin", { cache: "no-store" });
     const total = +(r.headers.get("Content-Length") || 0);
     const reader = r.body.getReader();
     const morceaux = [];
@@ -35,7 +35,7 @@ async function chargeHaut() {
 
 // ---- Chargement du meta.json ----
 async function chargeMeta() {
-    const r = await fetch("../viewer/meta.json", { cache: "no-store" });
+    const r = await fetch("viewer/meta.json", { cache: "no-store" });
     return r.json();
 }
 
