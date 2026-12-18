@@ -8,7 +8,9 @@ Vérifie :
   4. glisser 1 doigt → TOURNE la vue (retour méthode classique) : la cible
      caméra reste stable, la position caméra bouge, distance conservée
   5. maintien de la flèche ↑ → la caméra SE DÉPLACE (pan comme au clavier)
-  6. régression desktop : clic ne ferme pas le menu ; flèche clavier déplace
+  6. brouillard adapté au zoom : à HUD ~10 000 m le relief reste visible
+     (fog near suit la distance caméra→cible, au lieu de 9 000 fixes)
+  7. régression desktop : clic ne ferme pas le menu ; flèche clavier déplace
 
 Serveur local démarré par le script sur le port 8791 (aucun serveur requis).
 """
@@ -156,6 +158,58 @@ with sync_playwright() as p:
     derive = math.hypot(apres4["tx"] - apres3["tx"], apres4["tz"] - apres3["tz"])
     verifier("relâchement → plus de mouvement (pas de clé fantôme)", derive < 5,
             f"dérive {derive:.0f} unités")
+
+    # ---- Brouillard adapté au zoom : relief visible à HUD ~10 000 m ----
+    # Scénario de Jo : dézoom mobile → tout le sol noyé dans le bleu du fog
+    # (fixe 9 000→45 000 avant correctif). On met la caméra comme un
+    # pincement-out : y = 30 000 monde ≈ 10 075 m affichés par le HUD.
+    pg.evaluate("""() => {
+        const { cam, ctrl } = window.__carte3d;
+        const t = ctrl.target;
+        cam.position.set(t.x, 30000, t.z + 30000); // vue inclinée à 45°
+        cam.lookAt(t);
+        ctrl.update();
+    }""")
+    pg.wait_for_timeout(1200)
+    fog = pg.evaluate("""() => {
+        const { cam, ctrl, scene } = window.__carte3d;
+        return { near: scene.fog.near, far: scene.fog.far,
+                 dist: cam.position.distanceTo(ctrl.target) };
+    }""")
+    near_attendu = max(9000, fog["dist"] * 1.2)
+    verifier("fog s'adapte au zoom : near ≈ 1,2 × distance caméra→cible",
+            abs(fog["near"] - near_attendu) < 1,
+            f"near={fog['near']:.0f}, dist={fog['dist']:.0f}")
+    verifier("fog garde 36 000 unités d'épaisseur (brume horizonte)",
+            abs(fog["far"] - fog["near"] - 36000) < 1,
+            f"far-near={fog['far'] - fog['near']:.0f}")
+
+    # Contrôle pixels : le centre de l'écran ne doit plus être que du bleu ciel.
+    # Avant correctif, le sol sous la caméra était à ~93 % de brouillard.
+    png = pg.screenshot(clip={"x": 95, "y": 300, "width": 200, "height": 260})
+    avec = CAPTURES / "test_mobile_fog.png"
+    avec.write_bytes(png)
+    from PIL import Image
+    im = Image.open(avec).convert("RGB")
+    px = list(im.getdata())
+    n_bleu = sum(1 for r, v, b in px
+                 if abs(r - 157) <= 16 and abs(v - 184) <= 16 and abs(b - 216) <= 16)
+    part_bleue = n_bleu / len(px)
+    verifier("dézoom HUD ~10 000 m : relief visible (centre < 40 % bleu)",
+            part_bleue < 0.40, f"{part_bleue * 100:.0f} % de pixels bleu ciel")
+
+    # Zoom serré : le near reste au minimum historique 9 000 (inchangé)
+    pg.evaluate("""() => {
+        const { cam, ctrl } = window.__carte3d;
+        const t = ctrl.target;
+        cam.position.set(t.x, t.y + 2000, t.z + 2000);
+        cam.lookAt(t);
+        ctrl.update();
+    }""")
+    pg.wait_for_timeout(800)
+    fog_pres = pg.evaluate("() => window.__carte3d.scene.fog.near")
+    verifier("zoom serré : fog near reste à 9 000 (comportement historique)",
+            abs(fog_pres - 9000) < 1, f"near={fog_pres:.0f}")
 
     verifier("mobile : 0 erreur console", len(errs) == 0, "; ".join(errs[:3]))
     pg.screenshot(path=str(CAPTURES / "test_mobile_fleches.png"))

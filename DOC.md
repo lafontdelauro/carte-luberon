@@ -31,7 +31,7 @@ disque 34 km (`telecharger_sentiers.py`, `RAYON_M = 34000`).
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Page unique : sidebar (langue, itinéraires, marchés, téléchargements) + conteneur `#map` (3D) avec HUD `#hud` (boussole + altitude caméra) et fiche Wikipedia `#fiche`. **Ordre des scripts en fin de body important** : data-reliefs.js AVANT geo3d.js, carte3d.js EN DERNIER. Références aux modules viewer en `viewer/...` (depuis le 2026-12-18, plus `../viewer/`). Cache-busters `?v=N` à bumper à chaque modif. |
-| `carte3d.js` | Chef d'orchestre 3D : charge `viewer/meta.json` + `viewer/height.bin` (fetch no-store), init T3D, scène/caméra/contrôles, boucle de rendu, `majHud()`, masquage de `#chargement`, flèches tactiles `#nav-fleches` (KeyboardEvent synthétiques → navigation.js). |
+| `carte3d.js` | Chef d'orchestre 3D : charge `viewer/meta.json` + `viewer/height.bin` (fetch no-store), init T3D, scène/caméra/contrôles, boucle de rendu, **brouillard adapté au zoom** (voir Historique), `majHud()`, masquage de `#chargement`, flèches tactiles `#nav-fleches` (KeyboardEvent synthétiques → navigation.js). ⚠️ 299 lignes : à la limite des 300, découper en modules au prochain ajout. |
 | `geo3d.js` | Conversions GPS ↔ monde : WGS84 → Lambert-93 (proj4, ordre [lon, lat], EPSG:2154) → monde T3D. API : `geoByName()`, `worldPos()`, `inZone()`, `outsideBadge()`. Alias « Hôtel » → « Hôtel la font de lauro ». |
 | `marqueurs3d.js` | Marqueurs 3D : cônes villages/marchés/hôtel/villes/reliefs + étiquettes HTML `.lbl3d` projetées. Étiquettes village/marché/ville cliquables (`.lbl-cliquable` + data-nom). Étiquettes relief 🏔️ jamais masquées, sous-ligne `.lbl-alt` (hauteur max). Étiquettes villes = nom seul (lot 5). Étiquette hôtel = `<img logo-hotel.png>`. |
 | `fiche3d.js` | Fiches villages/marchés façon Google Maps (Wikipedia FR/EN sans clé) : REST summary, repli recherche, homonymies, cache mémoire, anti-course, bouton « 🚗 Y aller » (itinéraire Google Maps depuis l'hôtel), galerie photos JPEG ≥ 400×300 → lightbox plein écran (✕ / fond / Échap). |
@@ -62,10 +62,10 @@ disque 34 km (`telecharger_sentiers.py`, `RAYON_M = 34000`).
 | `viewer\telecharger_dalles_56km.py`, `viewer\mnt_hd\` | Télécharge les dalles MNT IGN manquantes ; 3137 dalles 0,5 m (46,7 Go) = couverture disque 34 km. Ne pas toucher `Rando\carte\mnt`. |
 | `viewer\downscale_terrain.py`, `viewer\dalles_manquantes_34km.json` | Allègement ×4 si besoin ; liste mémorielle. |
 | `viewer\_test_34km.py` | Test headless des DEUX pages (carte 3D :8767 URL `/` + rando :8766) : grille, marchés du jour, 0 badge hors zone, 1009 sentiers, 0 erreur console. |
-| `viewer\_test_mobile.py` | Test tactile mobile (390×844, `has_touch`) : 1 doigt = tourne la vue (défaut OrbitControls), maintien flèche ↑ déplace la caméra, tap ferme le menu, pas de clé fantôme au relâchement, régression desktop. Démarre son propre serveur sur le port 8791. |
+| `viewer\_test_mobile.py` | Test tactile mobile (390×844, `has_touch`) : 1 doigt = tourne la vue (défaut OrbitControls), maintien flèche ↑ déplace la caméra, tap ferme le menu, pas de clé fantôme au relâchement, **brouillard adapté au zoom** (near = 1,2 × distance caméra→cible ; dézoom HUD ~10 000 m → centre de l'écran < 40 % bleu ciel ; zoom serré → near reste 9 000), régression desktop. 22 vérifications. Démarre son propre serveur sur le port 8791. |
 | `viewer\proj4.min.js`, `three.min.js`, `OrbitControls.js`, `points.js`, `viewer.html`, `viewer.js` | Vendorisés / repris de la base `Rando`. |
 | `telecharger_sentiers.py`, `requirements.txt`, `lancer_*.bat`, `mettre_sentiers_a_jour.bat` | Downloader Overpass + lanceurs. |
-| `plans\*.md` | Plans de tâches à cases (tous terminés sauf `push-github.md` en cours). |
+| `plans\*.md` | Plans de tâches à cases (tous terminés). |
 
 ## Convention monde (important)
 
@@ -147,3 +147,14 @@ disque 34 km (`telecharger_sentiers.py`, `RAYON_M = 34000`).
   déplacement continu. Style terracotta/angles droits comme le bouton ☰.
   Bumps : carte3d.js v=8, style.css v=12. Tests : _test_mobile 18/18 +
   _test_34km 12/12. Voir `plans\fleches-navigation.md`.
+- **Brouillard bleu (2026-12-18)** : sur mobile, dézoomer (HUD ~10 000 m) noyait
+  tout le relief dans le bleu du ciel. Cause : `scene.fog` fixe 9 000→45 000
+  (unités monde), alors que la dézoom pincé place le sol à 30 000–42 000 unités
+  (le HUD affiche `h0 + y/exag`, donc « 10 000 m HUD » ≈ 30 000 unités monde).
+  Correctif dans `boucle()` (carte3d.js) : `fog.near = max(9000, 1,2 × distance
+  caméra→cible)`, `fog.far = near + 36 000` → le voile bleu suit le zoom ; zoom
+  serré : comportement inchangé (min 9 000), brume d'horizon conservée. Bump :
+  carte3d.js v=9. Hook `window.__carte3d` expose aussi `scene` pour les tests.
+  Tests : _test_mobile 22/22 (dont 4 nouveaux sur le fog) + _test_34km 12/12.
+  Voir `plans\brouillard-bleu.md`. NB : rando.html/viewer.html ont le même fog
+  fixe (hors périmètre, page locale uniquement).

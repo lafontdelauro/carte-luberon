@@ -78,7 +78,7 @@ async function demarrer() {
         // 2 doigts = pincer pour zoomer + déplacer). Le déplacement se fait
         // avec les flèches à l'écran (#nav-fleches), comme au clavier.
         // Hook pour tests automatisés / console : lecture caméra + cible.
-        window.__carte3d = { get cam() { return cam; }, get ctrl() { return ctrl; } };
+        window.__carte3d = { get cam() { return cam; }, get ctrl() { return ctrl; }, get scene() { return scene; } };
 
         // Charger les données de relief puis construire le maillage (T3D.init(m, h, sc))
         const [haut, meta] = await Promise.all([chargeHaut(), chargeMeta()]);
@@ -219,6 +219,18 @@ function boucle() {
     
     // Contrôles orbitaux
     ctrl.update();
+
+    // Brouillard adapté au zoom : sans ça, quand on dézoome (HUD ~10 000 m =
+    // ~30 000 unités monde à cause de l'exagération verticale), tout le sol
+    // est noyé dans le bleu du brouillard (9 000 → 45 000 fixes) et le relief
+    // disparaît. On repousse donc le voile au-delà du sol sous nos pieds :
+    // il commence à 1,2 × distance caméra→cible, garde 36 000 unités
+    // d'épaisseur (brume horizonte conservée). Zoom serré : inchangé (min 9 000).
+    if (scene.fog) {
+        const dist = cam.position.distanceTo(ctrl.target);
+        scene.fog.near = Math.max(9000, dist * 1.2);
+        scene.fog.far = scene.fog.near + 36000;
+    }
 
     // HUD : boussole + altitude de la caméra
     majHud();
