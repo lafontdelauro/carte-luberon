@@ -111,8 +111,21 @@ body {
     z-index: 500;
 }
 .lbl3d.lbl-hotel {
-    background: #b71c1c;
+    /* Lot 18/12/2026 : le rouge (#b71c1c) était trop agressif —
+       fond papier crème comme le menu, texte teal sombre du logo, bordure terracotta. */
+    background: #f7f1e3;
+    color: #114d5f;
+    border-color: #b5542a;
+    text-shadow: none;
     font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.lbl3d.lbl-hotel .logo-hotel {
+    height: 30px;
+    width: auto;
+    display: block;
 }
 /* Étiquettes des grands reliefs (Mont Ventoux, Luberon, …) : plus grandes, ton sombre. */
 .lbl3d.lbl-relief {

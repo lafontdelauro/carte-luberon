@@ -12,7 +12,7 @@ function zoneLabels() {
     return document.getElementById("map");
 }
 
-// Un marqueur permanent « ville » (🏙️ violet) existe-t-il déjà pour ce nom ?
+// Un marqueur permanent « ville » (étiquette violette) existe-t-il déjà pour ce nom ?
 // Carpentras et Apt sont à la fois de grandes villes (permanent) et des villes
 // de marché (🛖) ou des étapes d'itinéraire (⚑) : on n'affiche qu'UN seul
 // marqueur par nom — le permanent « ville » prime sur les temporaires.
@@ -31,7 +31,7 @@ function creerMarqueur(nom, couleur3D, couleurCss, role) {
     var T3D = window.T3D;
     if (!T3D) return null;
 
-    // Anti-doublon : pas de 🛖/⚑ superposé à un 🏙️ permanent de même nom.
+    // Anti-doublon : pas de 🛖/⚑ superposé à un marqueur « ville » permanent de même nom.
     if ((role === "marche" || role === "waypoint") && aMarqueurPermanent(nom)) return null;
 
     var pos = worldPos(nom, 0);
@@ -67,7 +67,7 @@ function creerMarqueur(nom, couleur3D, couleurCss, role) {
     var texte = nom;
     if (role === "marche") texte = "🛖 " + texte;
     if (role === "waypoint") texte = "⚑ " + texte;
-    if (role === "ville") texte = "🏙️ " + texte;
+    // Grandes villes : pas d'emoji (demande Jo 18/12/2026, rendu « moins IA »).
     lbl.textContent = texte;
     // Villages, marchés et villes : cliquables → fiche Wikipedia (géré par fiche3d.js)
     if (role === "village" || role === "marche" || role === "ville") {
@@ -174,10 +174,15 @@ function creerHotel() {
     beam.position.y = 115;
     grp.add(beam);
 
-    // Étiquette
+    // Étiquette : logo de l'hôtel (détouré) + nom, plus d'emoji 🏨 (demande Jo 18/12/2026).
     var lbl = document.createElement("div");
     lbl.className = "lbl3d lbl-hotel";
-    lbl.textContent = "🏨 Hôtel La Font de Lauro";
+    var logo = document.createElement("img");
+    logo.src = "logo-hotel.png";
+    logo.alt = "";
+    logo.className = "logo-hotel";
+    lbl.appendChild(logo);
+    lbl.appendChild(document.createTextNode("Hôtel La Font de Lauro"));
     zoneLabels().appendChild(lbl);
 
     grp.userData = { lbl: lbl, ring: ring, beam: beam, nom: "Hôtel", role: "hotel" };
