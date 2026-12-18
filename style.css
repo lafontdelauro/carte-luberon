@@ -26,7 +26,10 @@ body {
     overflow: hidden;
     background: #9db8d8; /* même couleur que le ciel de la scène 3D */
 }
-#map canvas { display: block; }
+/* touch-action: none = le navigateur n'intercepte pas le glisser/zoom du doigt
+   (double sécurité avec le preventDefault d'OrbitControls ; indispensable au
+   déplacement 1 doigt sur mobile) */
+#map canvas { display: block; touch-action: none; }
 
 /* ========== HUD : BOUSSSOLE + ALTITUDE CAMÉRA (haut droite de la carte 3D) ========== */
 #hud {

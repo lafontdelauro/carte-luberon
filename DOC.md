@@ -62,6 +62,7 @@ disque 34 km (`telecharger_sentiers.py`, `RAYON_M = 34000`).
 | `viewer\telecharger_dalles_56km.py`, `viewer\mnt_hd\` | Télécharge les dalles MNT IGN manquantes ; 3137 dalles 0,5 m (46,7 Go) = couverture disque 34 km. Ne pas toucher `Rando\carte\mnt`. |
 | `viewer\downscale_terrain.py`, `viewer\dalles_manquantes_34km.json` | Allègement ×4 si besoin ; liste mémorielle. |
 | `viewer\_test_34km.py` | Test headless des DEUX pages (carte 3D :8767 URL `/` + rando :8766) : grille, marchés du jour, 0 badge hors zone, 1009 sentiers, 0 erreur console. |
+| `viewer\_test_mobile.py` | Test tactile mobile (390×844, `has_touch`) : 1 doigt = pan, tap ferme le menu, régression desktop. Démarre son propre serveur sur le port 8791. |
 | `viewer\proj4.min.js`, `three.min.js`, `OrbitControls.js`, `points.js`, `viewer.html`, `viewer.js` | Vendorisés / repris de la base `Rando`. |
 | `telecharger_sentiers.py`, `requirements.txt`, `lancer_*.bat`, `mettre_sentiers_a_jour.bat` | Downloader Overpass + lanceurs. |
 | `plans\*.md` | Plans de tâches à cases (tous terminés sauf `push-github.md` en cours). |
@@ -132,3 +133,8 @@ disque 34 km (`telecharger_sentiers.py`, `RAYON_M = 34000`).
   régressions vertes. Bumps : style.css v=10, i18n.js v=7, marqueurs3d.js v=6.
 - **Push GitHub (2026-12-18)** : carte 3D déplacée à la racine, paths `viewer/`,
   height.bin inclus, `.nojekyll` → voir `plans\push-github.md`.
+- **Mobile tactile (2026-12-18)** : 1 doigt = déplacer la carte comme Google Maps
+  (`ctrl.touches.ONE = THREE.TOUCH.PAN` dans carte3d.js) ; tap court sur la carte
+  ferme la sidebar (≤ 768 px, < 12 px et < 400 ms) ; `touch-action: none` sur le
+  canvas ; hook `window.__carte3d` pour les tests. Bumps : carte3d.js v=7,
+  style.css v=11. Tests : _test_mobile 10/10 + _test_34km 12/12.

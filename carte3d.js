@@ -74,6 +74,12 @@ async function demarrer() {
         ctrl.minDistance = 20;
         ctrl.maxDistance = 70000;
         ctrl.target.set(0, 0, 0);
+        // Mobile : 1 doigt = déplacer la carte (comme Google Maps). Par défaut
+        // OrbitControls fait TOURNER autour d'un point central à 1 doigt : impossible
+        // de « se déplacer ». 2 doigts gardent le défaut DOLLY_PAN (pincer = zoom).
+        ctrl.touches.ONE = THREE.TOUCH.PAN;
+        // Hook pour tests automatisés / console : lecture caméra + cible.
+        window.__carte3d = { get cam() { return cam; }, get ctrl() { return ctrl; } };
 
         // Charger les données de relief puis construire le maillage (T3D.init(m, h, sc))
         const [haut, meta] = await Promise.all([chargeHaut(), chargeMeta()]);
@@ -135,6 +141,26 @@ function preparerUI() {
         cam.aspect = w / h;
         cam.updateProjectionMatrix();
         rend.setSize(w, h);
+    });
+
+    // Mobile : un TAP court sur la carte ferme le menu de gauche.
+    // (Le glisser à 1 doigt déplace la carte et ne compte pas comme tap ;
+    //  uniquement sur écran étroit ≤ 768 px, comme la media query du CSS.)
+    let tapDebut = null;
+    rend.domElement.addEventListener("pointerdown", function(e) {
+        tapDebut = { x: e.clientX, y: e.clientY, t: performance.now() };
+    });
+    rend.domElement.addEventListener("pointerup", function(e) {
+        if (!tapDebut) return;
+        const dx = e.clientX - tapDebut.x, dy = e.clientY - tapDebut.y;
+        const dt = performance.now() - tapDebut.t;
+        tapDebut = null;
+        const mobile = window.matchMedia("(max-width: 768px)").matches;
+        const sidebar = document.getElementById("sidebar");
+        if (mobile && dt < 400 && Math.hypot(dx, dy) < 12 &&
+            !sidebar.classList.contains("sidebar-closed")) {
+            toggleSidebar();
+        }
     });
 }
 
