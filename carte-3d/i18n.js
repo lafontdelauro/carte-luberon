@@ -13,9 +13,9 @@ var LANG = 'fr';   // langue courante ('fr' par défaut)
 var I18N = {
     fr: {
         docTitle:        'Carte 3D du Luberon',
-        langLabel:       '🌐 Langue :',
-        dlLabel:         '📥 Télécharger les cartes :',
-        dlPlan:          '🗺️ Plan du Luberon (télécharger)',
+        langLabel:       'Langue :',
+        dlLabel:         'Télécharger les cartes :',
+        dlPlan:          'Plan du Luberon (télécharger)',
         compassTip:      'Boussole — orientation de la vue',
         altTip:          'Altitude de la caméra',
         cardWest:        'O',
@@ -45,9 +45,9 @@ var I18N = {
     },
     en: {
         docTitle:        '3D Luberon Map',
-        langLabel:       '🌐 Language:',
-        dlLabel:         '📥 Download the maps:',
-        dlPlan:          '🗺️ Luberon map (download)',
+        langLabel:       'Language:',
+        dlLabel:         'Download the maps:',
+        dlPlan:          'Luberon map (download)',
         compassTip:      'Compass — view direction',
         altTip:          'Camera altitude',
         cardWest:        'W',

@@ -4,23 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Carte 3D du Luberon</title>
-    <link rel="stylesheet" href="style.css?v=8" />
+    <link rel="stylesheet" href="style.css?v=9" />
 </head>
 <body>
 
     <div id="sidebar">
         <div id="sidebar-header">
-            <span>🏔️ Luberon 3D</span>
+            <span>Luberon 3D</span>
             <button id="sidebar-toggle" onclick="toggleSidebar()" title="Réduire" data-i18n-title="closeTitle">✕</button>
         </div>
         <div id="sidebar-body">
 
             <!-- ===== SÉLECTEURS DE LANGUE ET DE CARTE (en tête de sidebar) ===== -->
             <div class="route-option">
-                <label for="langSelect" data-i18n="langLabel">🌐 Langue :</label>
+                <label for="langSelect" data-i18n="langLabel">Langue :</label>
                 <select id="langSelect" onchange="applyLang(this.value)" aria-label="Choose language">
-                    <option value="fr">🇫🇷 Français</option>
-                    <option value="en">🇬🇧 English</option>
+                    <option value="fr">Français</option>
+                    <option value="en">English</option>
                 </select>
             </div>
 
@@ -53,8 +53,8 @@
 
             <!-- ===== TÉLÉCHARGEMENT (en dernier, sous tout le reste) ===== -->
             <div class="route-option">
-                <label data-i18n="dlLabel">📥 Télécharger les cartes :</label>
-                <a href="plan luberon.pdf" download class="download-btn" data-i18n="dlPlan">🗺️ Plan du Luberon (télécharger)</a>
+                <label data-i18n="dlLabel">Télécharger les cartes :</label>
+                <a href="plan luberon.pdf" download class="download-btn" data-i18n="dlPlan">Plan du Luberon (télécharger)</a>
             </div>
 
         </div>
@@ -90,7 +90,7 @@
     <script src="../viewer/proj4.min.js"></script>
     <script src="data-geo.js?v=2"></script>
     <script src="data-reliefs.js?v=2"></script>
-    <script src="i18n.js?v=6"></script>
+    <script src="i18n.js?v=7"></script>
     <script src="geo3d.js?v=3"></script>
     <script src="data.js"></script>
     <script src="marqueurs3d.js?v=5"></script>

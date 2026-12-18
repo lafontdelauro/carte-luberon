@@ -320,8 +320,9 @@ body {
     width: 280px;
     min-width: 280px;
     height: 100vh;
-    background: #fff;
-    box-shadow: 2px 0 10px rgba(0,0,0,0.18);
+    background: #f7f1e3;
+    font-family: Georgia, 'Times New Roman', serif;
+    box-shadow: 2px 0 12px rgba(62,48,28,0.28);
     display: flex;
     flex-direction: column;
     z-index: 1000;
@@ -336,26 +337,29 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 14px;
-    background: #1a237e;
-    color: white;
-    font-size: 16px;
+    padding: 16px 14px 12px;
+    background: transparent;
+    color: #b5542a;
+    font-size: 17px;
     font-weight: 700;
+    font-variant: small-caps;
+    letter-spacing: 0.08em;
+    border-bottom: 3px double #b5542a;
     flex-shrink: 0;
     white-space: nowrap;
 }
 #sidebar-toggle {
-    background: rgba(255,255,255,0.2);
+    background: transparent;
     border: none;
-    color: white;
+    color: #b5542a;
     width: 28px;
     height: 28px;
-    border-radius: 50%;
+    border-radius: 0;
     cursor: pointer;
     font-size: 14px;
     flex-shrink: 0;
 }
-#sidebar-toggle:hover { background: rgba(255,255,255,0.35); }
+#sidebar-toggle:hover { color: #8f4120; }
 #sidebar-body {
     padding: 14px;
     overflow-y: auto;
@@ -370,63 +374,65 @@ body {
     top: 12px;
     left: 12px;
     z-index: 1100;
-    background: #1a237e;
-    color: white;
-    border: none;
+    background: #b5542a;
+    color: #fdf6e9;
+    border: 1px solid #8f4120;
     width: 42px;
     height: 42px;
-    border-radius: 8px;
+    border-radius: 0;
     font-size: 20px;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    box-shadow: 0 2px 8px rgba(62,48,28,0.35);
     align-items: center;
     justify-content: center;
 }
-#sidebar-open-btn:hover { background: #283593; }
+#sidebar-open-btn:hover { background: #8f4120; }
 
 /* ========== CONTRÔLES ========== */
 .route-option { margin: 0 0 16px 0; }
 .route-option label {
     display: block;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
-    color: #555;
+    color: #6b5b43;
     margin-bottom: 6px;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.14em;
     white-space: normal;
 }
 #routeSelect, #marketSelect {
+    font-family: Georgia, 'Times New Roman', serif;
     font-size: 14px;
     padding: 8px 10px;
     width: 100%;
-    border: 1.5px solid #ddd;
-    border-radius: 6px;
-    background: #f9f9f9;
+    border: 1px solid #8a7a5e;
+    border-radius: 0;
+    background: #fdf9ef;
+    color: #3e301c;
     cursor: pointer;
 }
 #routeSelect:focus, #marketSelect:focus {
     outline: none;
-    border-color: #1a237e;
+    border-color: #b5542a;
 }
 
 /* ========== PANNEAUX INFO ========== */
 #market-info, #route-info {
-    background: rgba(255, 255, 255, 0.95);
+    background: #fdf9ef;
     padding: 10px;
-    border-radius: 5px;
+    border-radius: 0;
     font-size: 13px;
-    color: #333;
+    color: #3e301c;
     line-height: 1.6;
     margin-top: 10px;
     display: none;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-    border-left: 3px solid #1a237e;
+    border: 1px solid #d8cbb0;
+    border-left: 3px solid #b5542a;
     white-space: normal;
 }
-#market-info { border-left-color: #e65100; }
+#market-info { border-left-color: #6b7a3f; }
 #market-info p, #route-info p { margin: 5px 0; }
-#market-info a, #route-info a { color: #0066cc; text-decoration: none; }
+#market-info a, #route-info a { color: #8f4120; text-decoration: none; }
 #market-info a:hover, #route-info a:hover { text-decoration: underline; }
 
 /* ========== LISTE ÉTAPES ITINÉRAIRE ========== */
@@ -435,13 +441,13 @@ body {
     align-items: flex-start;
     gap: 8px;
     padding: 6px 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid #e5dcc8;
 }
 .route-step:last-child { border-bottom: none; }
 .step-num {
-    background: #1a237e;
-    color: white;
-    border-radius: 50%;
+    background: #b5542a;
+    color: #fdf6e9;
+    border-radius: 0;
     width: 22px;
     height: 22px;
     min-width: 22px;
@@ -453,31 +459,32 @@ body {
     margin-top: 1px;
 }
 .step-info { flex: 1; }
-.step-name { font-weight: 600; font-size: 13px; color: #222; display: block; }
-.step-desc { font-size: 11px; color: #777; margin-top: 2px; line-height: 1.4; white-space: normal; }
+.step-name { font-weight: 600; font-size: 13px; color: #3e301c; display: block; }
+.step-desc { font-size: 11px; color: #8a7a5e; margin-top: 2px; line-height: 1.4; white-space: normal; }
 /* Étape cliquable : clic = vol caméra vers le village (logique dans panneaux3d.js) */
 .route-step.etape-clicable { cursor: pointer; }
-.route-step.etape-clicable:hover { background: rgba(26, 35, 126, 0.08); }
-.route-step.etape-clicable:hover .step-name { color: #1a237e; }
+.route-step.etape-clicable:hover { background: rgba(181, 84, 42, 0.10); }
+.route-step.etape-clicable:hover .step-name { color: #b5542a; }
 
 /* ========== LISTE MARCHÉS SIDEBAR ========== */
 .market-item {
     padding: 7px 0;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid #e5dcc8;
 }
 .market-item:last-child { border-bottom: none; }
-.market-name { font-weight: 600; font-size: 13px; color: #222; display: block; }
-.market-time { font-size: 11px; color: #777; margin: 2px 0 3px; }
-.market-item a { font-size: 11px; color: #0066cc; text-decoration: none; }
+.market-name { font-weight: 600; font-size: 13px; color: #3e301c; display: block; }
+.market-time { font-size: 11px; color: #8a7a5e; margin: 2px 0 3px; }
+.market-item a { font-size: 11px; color: #8f4120; text-decoration: none; }
 .market-item a:hover { text-decoration: underline; }
 .off-map-badge {
     display: inline-block;
-    background: #fff3e0;
-    color: #e65100;
+    background: #f3ead8;
+    color: #b5542a;
+    border: 1px solid #d8cbb0;
     font-size: 10px;
     font-weight: normal;
     padding: 1px 5px;
-    border-radius: 3px;
+    border-radius: 0;
     margin-left: 4px;
     vertical-align: middle;
 }
@@ -487,20 +494,22 @@ body {
     display: block !important;
     margin-top: 8px;
     padding: 8px 12px;
-    background: #2d6a4f !important;
-    color: white !important;
-    border-radius: 6px;
+    background: #5f6f3f !important;
+    color: #fdf6e9 !important;
+    border: 1px solid #4a5730;
+    border-radius: 0;
     text-decoration: none !important;
     font-size: 13px;
     text-align: center;
     font-weight: 500;
+    letter-spacing: 0.04em;
     white-space: normal !important;
     width: 100%;
     box-sizing: border-box;
 }
 .download-btn:hover {
-    background: #1b4332 !important;
-    color: white !important;
+    background: #4a5730 !important;
+    color: #fdf6e9 !important;
 }
 
 /* ========== RESPONSIVE MOBILE ========== */
