@@ -74,10 +74,9 @@ async function demarrer() {
         ctrl.minDistance = 20;
         ctrl.maxDistance = 70000;
         ctrl.target.set(0, 0, 0);
-        // Mobile : 1 doigt = déplacer la carte (comme Google Maps). Par défaut
-        // OrbitControls fait TOURNER autour d'un point central à 1 doigt : impossible
-        // de « se déplacer ». 2 doigts gardent le défaut DOLLY_PAN (pincer = zoom).
-        ctrl.touches.ONE = THREE.TOUCH.PAN;
+        // Tactile : on garde le défaut d'OrbitControls (1 doigt = tourner,
+        // 2 doigts = pincer pour zoomer + déplacer). Le déplacement se fait
+        // avec les flèches à l'écran (#nav-fleches), comme au clavier.
         // Hook pour tests automatisés / console : lecture caméra + cible.
         window.__carte3d = { get cam() { return cam; }, get ctrl() { return ctrl; } };
 
@@ -144,7 +143,7 @@ function preparerUI() {
     });
 
     // Mobile : un TAP court sur la carte ferme le menu de gauche.
-    // (Le glisser à 1 doigt déplace la carte et ne compte pas comme tap ;
+    // (Le glisser à 1 doigt tourne la vue et ne compte pas comme tap ;
     //  uniquement sur écran étroit ≤ 768 px, comme la media query du CSS.)
     let tapDebut = null;
     rend.domElement.addEventListener("pointerdown", function(e) {
@@ -161,6 +160,31 @@ function preparerUI() {
             !sidebar.classList.contains("sidebar-closed")) {
             toggleSidebar();
         }
+    });
+
+    brancherFleches();
+}
+
+// ---- Flèches à l'écran (#nav-fleches) ----
+// Équivalent des touches fléchées du clavier : chaque bouton « enfonce » la
+// touche correspondante (événement clavier synthétique envoyé à window).
+// navigation.js (window.keydown/keyup) les traite donc À L'IDENTIQUE du vrai
+// clavier : maintien = déplacement continu, vitesse ∝ zoom. Aucun fork de
+// navigation.js (fichier partagé avec la page rando).
+function brancherFleches() {
+    document.querySelectorAll("#nav-fleches button").forEach(function(btn) {
+        const code = btn.getAttribute("data-code");
+        function touche(type) {
+            return function(e) {
+                e.preventDefault();
+                window.dispatchEvent(new KeyboardEvent(type, { code: code, bubbles: true }));
+            };
+        }
+        btn.addEventListener("pointerdown", touche("keydown"));
+        btn.addEventListener("pointerup", touche("keyup"));
+        btn.addEventListener("pointercancel", touche("keyup"));
+        btn.addEventListener("pointerleave", touche("keyup"));
+        btn.addEventListener("contextmenu", function(e) { e.preventDefault(); });
     });
 }
 

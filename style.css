@@ -404,6 +404,50 @@ body {
 }
 #sidebar-open-btn:hover { background: #8f4120; }
 
+/* ========== FLÈCHES À L'ÉCRAN (déplacement, comme le clavier) ==========
+   Chaque bouton envoie un événement clavier synthétique (data-code) →
+   navigation.js déplace la caméra. Z-index 900 : au-dessus des étiquettes
+   et du HUD, sous la sidebar (1000) et la fiche (1200). */
+#nav-fleches {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    z-index: 900;
+    display: grid;
+    grid-template-columns: repeat(3, 54px);
+    grid-template-rows: repeat(2, 54px);
+    gap: 5px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+}
+#nav-fleches .fleche {
+    background: #b5542a;
+    color: #fdf6e9;
+    border: 1px solid #8f4120;
+    border-radius: 0;
+    font-size: 24px;
+    line-height: 1;
+    font-family: Georgia, serif;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(62,48,28,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+#nav-fleches .fleche:active { background: #8f4120; }
+.fleche-haut   { grid-column: 2; grid-row: 1; }
+.fleche-gauche { grid-column: 1; grid-row: 2; }
+.fleche-bas    { grid-column: 2; grid-row: 2; }
+.fleche-droite { grid-column: 3; grid-row: 2; }
+
 /* ========== CONTRÔLES ========== */
 .route-option { margin: 0 0 16px 0; }
 .route-option label {

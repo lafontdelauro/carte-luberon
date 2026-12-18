@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Carte 3D du Luberon</title>
-    <link rel="stylesheet" href="style.css?v=11" />
+    <link rel="stylesheet" href="style.css?v=12" />
 </head>
 <body>
 
@@ -78,6 +78,16 @@
         </div>
     </div>
 
+    <!-- Flèches à l'écran (bas droite) : équivalent des touches fléchées du
+         clavier ; chaque bouton envoie l'événement clavier à window →
+         navigation.js déplace la carte comme avec le vrai clavier. -->
+    <div id="nav-fleches" aria-label="Déplacer la carte">
+        <button type="button" class="fleche fleche-haut" data-code="ArrowUp" title="Avancer">↑</button>
+        <button type="button" class="fleche fleche-gauche" data-code="ArrowLeft" title="Gauche">←</button>
+        <button type="button" class="fleche fleche-bas" data-code="ArrowDown" title="Reculer">↓</button>
+        <button type="button" class="fleche fleche-droite" data-code="ArrowRight" title="Droite">→</button>
+    </div>
+
     <!-- Écran de chargement du relief (~300 Mo), masqué une fois terminé -->
     <div id="chargement">
         <div id="chargement-boite">
@@ -101,6 +111,6 @@
     <script src="viewer/OrbitControls.js"></script>
     <script src="viewer/terrain3d.js"></script>
     <script src="viewer/navigation.js?v=2"></script>
-    <script src="carte3d.js?v=7"></script>
+    <script src="carte3d.js?v=8"></script>
 </body>
 </html>

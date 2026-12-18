@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
-"""Test mobile (tactile) de la carte 3D : https://lafontdelauro.github.io/carte-luberon/
+"""Test mobile (tactile) de la carte 3D : navigation par flèches à l'écran.
 
 Vérifie :
   1. 0 erreur console sur mobile
   2. sidebar fermée au démarrage (écran étroit)
-  3. tap sur ☰ → menu ouvert
-  4. tap sur la carte (canvas) → menu fermé
-  5. glisser 1 doigt → la cible caméra SE DÉPLACE (pan, pas rotation :
-     l'offset caméra→cible garde sa direction et sa longueur)
-  6. régression desktop : un clic ne ferme PAS le menu (> 768 px)
+  3. tap sur ☰ → menu ouvert ; tap sur la carte → menu fermé
+  4. glisser 1 doigt → TOURNE la vue (retour méthode classique) : la cible
+     caméra reste stable, la position caméra bouge, distance conservée
+  5. maintien de la flèche ↑ → la caméra SE DÉPLACE (pan comme au clavier)
+  6. régression desktop : clic ne ferme pas le menu ; flèche clavier déplace
 
 Serveur local démarré par le script sur le port 8791 (aucun serveur requis).
 """
@@ -60,6 +60,13 @@ def etat_camera(pg):
     )
 
 
+def maintenir(pg, cdp, x, y, ms):
+    """Mit le doigt sur un point pendant ms millisecondes (pointerdown → pause → pointerup)."""
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y, "id": 1}]})
+    pg.wait_for_timeout(ms)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+
+
 with sync_playwright() as p:
     # ---- Serveur local ----
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), partial(Silencieux, directory=str(RACINE)))
@@ -89,7 +96,7 @@ with sync_playwright() as p:
     ouverte = pg.evaluate("() => !document.getElementById('sidebar').classList.contains('sidebar-closed')")
     verifier("tap sur ☰ → menu ouvert", ouverte)
 
-    pt = point_canvas(pg, [(340, 300), (200, 500), (300, 650), (100, 750)])
+    pt = point_canvas(pg, [(340, 300), (200, 500), (100, 650)])
     verifier("un point du canvas est trouvé", pt is not None, str(pt))
     if pt:
         pg.touchscreen.tap(pt[0], pt[1])
@@ -97,10 +104,10 @@ with sync_playwright() as p:
         refermee = pg.evaluate("() => document.getElementById('sidebar').classList.contains('sidebar-closed')")
         verifier("tap sur la carte → menu fermé", refermee)
 
-    # ---- Glisser 1 doigt : la cible caméra doit se déplacer (pan) ----
+    # ---- Glisser 1 doigt : méthode classique = TOURNER (cible stable) ----
     avant = etat_camera(pg)
     cdp = ctx.new_cdp_session(pg)
-    x0, y0 = 195, 500
+    x0, y0 = 195, 400
     cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x0, "y": y0, "id": 1}]})
     for i in range(1, 9):
         cdp.send("Input.dispatchTouchEvent", {
@@ -111,17 +118,47 @@ with sync_playwright() as p:
     pg.wait_for_timeout(2000)  # laisser la damping se stabiliser
     apres = etat_camera(pg)
 
-    moved = math.hypot(apres["tx"] - avant["tx"], apres["tz"] - avant["tz"])
-    verifier("glisser 1 doigt → cible caméra déplacée (pan)", moved > 50, f"déplacement {moved:.0f} unités monde")
+    moved_cible = math.hypot(apres["tx"] - avant["tx"], apres["tz"] - avant["tz"])
+    moved_cam = math.hypot(apres["px"] - avant["px"], apres["pz"] - avant["pz"])
+    verifier("glisser 1 doigt → cible stable (tourne, ne se déplace pas)", moved_cible < 30,
+            f"cible a bougé de {moved_cible:.0f} unités")
+    verifier("glisser 1 doigt → position caméra a changé (rotation)", moved_cam > 50,
+            f"caméra a bougé de {moved_cam:.0f} unités")
 
     off_avant = math.hypot(avant["px"] - avant["tx"], avant["pz"] - avant["tz"])
     off_apres = math.hypot(apres["px"] - apres["tx"], apres["pz"] - apres["tz"])
-    verifier("offset caméra→cible conservé (translation, pas rotation)",
+    verifier("distance caméra→cible conservée (rotation orthogonale)",
             abs(off_apres - off_avant) < max(1.0, off_avant * 0.01),
             f"{off_avant:.0f} → {off_apres:.0f}")
 
+    # ---- Maintien flèche ↑ : la caméra doit se déplacer (comme le clavier) ----
+    btn = pg.locator(".fleche-haut")
+    verifier("la flèche ↑ est visible", btn.is_visible())
+    box = btn.bounding_box()
+    verifier("la flèche ↑ est cliquable (boîte définie)", box is not None)
+    if box:
+        cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        avant2 = etat_camera(pg)
+        maintenir(pg, cdp, cx, cy, 900)
+        pg.wait_for_timeout(300)
+        apres2 = etat_camera(pg)
+        moved = math.hypot(apres2["tx"] - avant2["tx"], apres2["tz"] - avant2["tz"])
+        verifier("maintien flèche ↑ → cible caméra déplacée (pan)", moved > 50,
+                f"déplacement {moved:.0f} unités monde")
+        moved_cam2 = math.hypot(apres2["px"] - avant2["px"], apres2["pz"] - avant2["pz"])
+        verifier("maintien flèche ↑ → caméra déplacée avec la cible", moved_cam2 > 50,
+                f"déplacement {moved_cam2:.0f} unités monde")
+
+    # Relâchement : plus de mouvement fantôme une fois le doigt levé
+    apres3 = etat_camera(pg)
+    pg.wait_for_timeout(800)
+    apres4 = etat_camera(pg)
+    derive = math.hypot(apres4["tx"] - apres3["tx"], apres4["tz"] - apres3["tz"])
+    verifier("relâchement → plus de mouvement (pas de clé fantôme)", derive < 5,
+            f"dérive {derive:.0f} unités")
+
     verifier("mobile : 0 erreur console", len(errs) == 0, "; ".join(errs[:3]))
-    pg.screenshot(path=str(CAPTURES / "test_mobile_carte.png"))
+    pg.screenshot(path=str(CAPTURES / "test_mobile_fleches.png"))
     ctx.close()
 
     # =================Desktop régression (1280×800, souris)=================
@@ -147,6 +184,32 @@ with sync_playwright() as p:
         pg2.wait_for_timeout(400)
         toujours = pg2.evaluate("() => !document.getElementById('sidebar').classList.contains('sidebar-closed')")
         verifier("desktop : clic sur la carte ne ferme PAS le menu", toujours)
+
+    # Flèches du clavier : toujours actives (navigation.js inchangé)
+    avantk = etat_camera(pg2)
+    pg2.keyboard.down("ArrowDown")
+    pg2.wait_for_timeout(600)
+    pg2.keyboard.up("ArrowDown")
+    pg2.wait_for_timeout(200)
+    apresk = etat_camera(pg2)
+    movedk = math.hypot(apresk["tx"] - avantk["tx"], apresk["tz"] - avantk["tz"])
+    verifier("desktop : flèche clavier déplace la caméra", movedk > 50,
+            f"déplacement {movedk:.0f} unités monde")
+
+    # Clic souris maintenu sur une flèche écran : également actif
+    btn2 = pg2.locator(".fleche-bas")
+    box2 = btn2.bounding_box()
+    if box2:
+        avantm = etat_camera(pg2)
+        pg2.mouse.move(box2["x"] + box2["width"] / 2, box2["y"] + box2["height"] / 2)
+        pg2.mouse.down()
+        pg2.wait_for_timeout(600)
+        pg2.mouse.up()
+        pg2.wait_for_timeout(200)
+        apresm = etat_camera(pg2)
+        movedm = math.hypot(apresm["tx"] - avantm["tx"], apresm["tz"] - avantm["tz"])
+        verifier("desktop : maintien souris sur flèche ↓ déplace la caméra", movedm > 50,
+                f"déplacement {movedm:.0f} unités monde")
 
     verifier("desktop : 0 erreur console", len(errs2) == 0, "; ".join(errs2[:3]))
     ctx2.close()
