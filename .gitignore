@@ -10,3 +10,8 @@ viewer/routes.js
 # ===== Python =====
 __pycache__/
 *.pyc
+
+# ===== Fichiers utiles seulement en local (pas pour la carte en ligne, 2026-12-19) =====
+plans/
+DOC.md
+*.bat
